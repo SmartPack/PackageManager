@@ -49,35 +49,37 @@ public class APKFile extends File {
         try (ExecutorService executor = Executors.newSingleThreadExecutor()) {
             Handler handler = new Handler(Looper.getMainLooper());
             executor.execute(() -> {
-                PackageManager pm = icon.getContext().getPackageManager();
-                PackageInfo pi = pm.getPackageArchiveInfo(getAbsolutePath(), 0);
-                if (pi != null) {
-                    ApplicationInfo ai = pi.applicationInfo;
-                    Objects.requireNonNull(ai).sourceDir = getAbsolutePath();
-                    ai.publicSourceDir = getAbsolutePath();
+                if (exists() && isFile() && getName().endsWith(".apk")) {
+                    PackageManager pm = icon.getContext().getPackageManager();
+                    PackageInfo pi = pm.getPackageArchiveInfo(getAbsolutePath(), 0);
+                    if (pi != null) {
+                        ApplicationInfo ai = pi.applicationInfo;
+                        Objects.requireNonNull(ai).sourceDir = getAbsolutePath();
+                        ai.publicSourceDir = getAbsolutePath();
 
-                    fileSize = sAPKUtils.getAPKSize(length());
-                    appName = pm.getApplicationLabel(ai).toString();
-                    drawable = pm.getApplicationIcon(ai);
-                    pkgName = ai.packageName;
+                        fileSize = sAPKUtils.getAPKSize(length());
+                        appName = pm.getApplicationLabel(ai).toString();
+                        drawable = pm.getApplicationIcon(ai);
+                        pkgName = ai.packageName;
+                    }
+
+                    handler.post(() -> {
+                        if (drawable != null) {
+                            icon.setImageDrawable(drawable);
+                        }
+                        name.setText(appName != null ? appName : getName());
+                        if (pkgName != null) {
+                            packageName.setText(pkgName);
+                            packageName.setVisibility(VISIBLE);
+                        } else {
+                            packageName.setVisibility(GONE);
+                        }
+                        size.setText(fileSize != null ? fileSize : (length() + " bytes"));
+                        if (size.getVisibility() != VISIBLE) {
+                            size.setVisibility(VISIBLE);
+                        }
+                    });
                 }
-
-                handler.post(() -> {
-                    if (drawable != null) {
-                        icon.setImageDrawable(drawable);
-                    }
-                    name.setText(appName != null ? appName : getName());
-                    if (pkgName != null) {
-                        packageName.setText(pkgName);
-                        packageName.setVisibility(VISIBLE);
-                    } else {
-                        packageName.setVisibility(GONE);
-                    }
-                    size.setText(fileSize != null ? fileSize : (length() + " bytes"));
-                    if (size.getVisibility() != VISIBLE) {
-                        size.setVisibility(VISIBLE);
-                    }
-                });
             });
         }
     }

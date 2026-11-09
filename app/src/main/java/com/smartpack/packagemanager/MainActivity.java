@@ -10,16 +10,21 @@ package com.smartpack.packagemanager;
 
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.net.Uri;
 import android.os.Bundle;
+import android.view.Gravity;
+import android.view.ViewGroup;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
+import androidx.coordinatorlayout.widget.CoordinatorLayout;
+import androidx.fragment.app.Fragment;
 
 import com.smartpack.packagemanager.activities.BaseActivity;
-import com.smartpack.packagemanager.activities.InstallerInstructionsActivity;
 import com.smartpack.packagemanager.activities.SettingsActivity;
+import com.smartpack.packagemanager.dialogs.InstallerInstructionsDialog;
 import com.smartpack.packagemanager.fragments.ExportedAppsFragment;
 import com.smartpack.packagemanager.fragments.InstalledAppsFragment;
 import com.smartpack.packagemanager.fragments.UninstalledAppsFragment;
@@ -42,6 +47,8 @@ import navView.serializables.NavViewEntry;
  */
 public class MainActivity extends BaseActivity {
 
+    private NavView mNavView;
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
@@ -49,7 +56,8 @@ public class MainActivity extends BaseActivity {
         sThemeUtils.setLanguage(this);
         setContentViewWithInsets(R.layout.activity_main, R.id.layout_root);
 
-        NavView mNavView = findViewById(R.id.nav_view);
+        mNavView = findViewById(R.id.nav_view);
+        applyNavViewOrientation(getResources().getConfiguration());
 
         // Record crashes
         sCrashReporter crashReporter = new sCrashReporter(this);
@@ -75,16 +83,6 @@ public class MainActivity extends BaseActivity {
         if (savedInstanceState == null) {
             getSupportFragmentManager().beginTransaction().replace(R.id.fragment_container,
                     new InstalledAppsFragment()).commit();
-        }
-    }
-
-    public void launchInstaller() {
-        if (sCommonUtils.getBoolean("neverShow", false, this)) {
-            Intent installer = getInstallerIntent();
-            filePickerIntent.launch(installer);
-        } else {
-            Intent installer = new Intent(this, InstallerInstructionsActivity.class);
-            installApp.launch(installer);
         }
     }
 
@@ -133,5 +131,63 @@ public class MainActivity extends BaseActivity {
                 }
             }
     );
+
+    private void applyNavViewOrientation(Configuration configuration) {
+        if (mNavView == null) return;
+
+        mNavView.setOrientation(configuration, this);
+
+        CoordinatorLayout.LayoutParams lp = (CoordinatorLayout.LayoutParams) mNavView.getLayoutParams();
+        if (lp == null) {
+            lp = new CoordinatorLayout.LayoutParams(
+                    ViewGroup.LayoutParams.WRAP_CONTENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT
+            );
+        }
+
+        if (AppSettings.isLandscapeMode(configuration)) {
+            lp.width = ViewGroup.LayoutParams.WRAP_CONTENT;
+            lp.height = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.gravity = Gravity.CENTER_VERTICAL | (sCommonUtils.getBoolean("navigationOnRight", false, this) ? Gravity.END : Gravity.START);
+        } else {
+            lp.width = ViewGroup.LayoutParams.MATCH_PARENT;
+            lp.height = ViewGroup.LayoutParams.WRAP_CONTENT;
+            lp.gravity = Gravity.BOTTOM;
+        }
+
+        mNavView.setLayoutParams(lp);
+        mNavView.requestLayout();
+    }
+
+    public void launchInstaller() {
+        if (sCommonUtils.getBoolean("neverShow", false, this)) {
+            Intent installer = getInstallerIntent();
+            filePickerIntent.launch(installer);
+        } else {
+            new InstallerInstructionsDialog(this) {
+                @Override
+                public void onMenuItemClicked() {
+                    Intent installer = getInstallerIntent();
+                    filePickerIntent.launch(installer);
+                }
+            };
+        }
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+
+        applyNavViewOrientation(configuration);
+
+        Fragment existingFragment = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
+        if (existingFragment instanceof InstalledAppsFragment) {
+            ((InstalledAppsFragment) existingFragment).handleOrientationChange(configuration);
+        } else if (existingFragment instanceof ExportedAppsFragment) {
+            ((ExportedAppsFragment) existingFragment).handleOrientationChange(configuration);
+        } else if (existingFragment instanceof UninstalledAppsFragment) {
+            ((UninstalledAppsFragment) existingFragment).handleOrientationChange(configuration);
+        }
+    }
 
 }

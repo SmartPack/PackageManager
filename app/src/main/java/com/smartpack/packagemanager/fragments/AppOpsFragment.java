@@ -9,6 +9,7 @@
 package com.smartpack.packagemanager.fragments;
 
 import android.annotation.SuppressLint;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -17,17 +18,19 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.AppOpsAdapter;
 import com.smartpack.packagemanager.utils.AppOps;
-import com.smartpack.packagemanager.utils.Serializables.PermissionsItems;
+import com.smartpack.packagemanager.utils.AppSettings;
+import com.smartpack.packagemanager.serializables.PermissionsEntry;
 import com.smartpack.packagemanager.utils.Utils;
 
 import java.util.List;
@@ -42,6 +45,7 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
 public class AppOpsFragment extends Fragment {
 
     private AppOpsAdapter mRecycleViewAdapter;
+    private RecyclerView mRecyclerView;
     private String mPackageName, mSearchTxt = null;
 
     public AppOpsFragment() {
@@ -72,9 +76,9 @@ public class AppOpsFragment extends Fragment {
         View mRootView = inflater.inflate(R.layout.fragment_permissions, container, false);
 
         MaterialAutoCompleteTextView mSearchWord = mRootView.findViewById(R.id.search_word);
-        RecyclerView mRecyclerView = mRootView.findViewById(R.id.recycler_view);
+        mRecyclerView = mRootView.findViewById(R.id.recycler_view);
 
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
         mRecyclerView.addItemDecoration(new DividerItemDecoration(requireActivity(), DividerItemDecoration.VERTICAL));
         mRecycleViewAdapter = new AppOpsAdapter(new CopyOnWriteArrayList<>(), mPackageName);
         mRecyclerView.setAdapter(mRecycleViewAdapter);
@@ -120,17 +124,22 @@ public class AppOpsFragment extends Fragment {
         return mRootView;
     }
 
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
+    }
+
     private void loadUI(String searchTxt) {
         new sExecutor() {
-            private List<PermissionsItems> data;
+            private List<PermissionsEntry> data;
             @Override
             public void onPreExecute() {
             }
 
-            private List<PermissionsItems> getData() {
-                List<PermissionsItems> data = new CopyOnWriteArrayList<>();
+            private List<PermissionsEntry> getData() {
+                List<PermissionsEntry> data = new CopyOnWriteArrayList<>();
                 try {
-                    for (PermissionsItems appOps : AppOps.getOps(mPackageName)) {
+                    for (PermissionsEntry appOps : AppOps.getOps(mPackageName)) {
                         if (searchTxt == null || appOps.getTitle().toLowerCase().contains(searchTxt.toLowerCase())) {
                             data.add(appOps);
                         }

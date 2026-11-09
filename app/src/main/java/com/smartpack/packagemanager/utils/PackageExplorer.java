@@ -11,7 +11,6 @@ package com.smartpack.packagemanager.utils;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.res.Configuration;
 import android.graphics.Bitmap;
 import android.graphics.Canvas;
 import android.graphics.drawable.BitmapDrawable;
@@ -21,7 +20,7 @@ import android.os.Build;
 
 import com.apk.axml.ResourceTableParser;
 import com.apk.axml.aXMLDecoder;
-import com.apk.axml.serializableItems.ResEntry;
+import com.apk.axml.serializables.ResEntry;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.tasks.SaveIconTasks;
 import com.smartpack.packagemanager.utils.tasks.SaveToDownloadsTasks;
@@ -51,10 +50,6 @@ public class PackageExplorer {
 
     public static boolean isBinaryXML(String path) {
         return path.endsWith(".xml") && (new File(path).getName().equals("AndroidManifest.xml") || path.contains("/apk/res"));
-    }
-
-    public static int getSpanCount(Activity activity) {
-        return sCommonUtils.getOrientation(activity) == Configuration.ORIENTATION_LANDSCAPE ? 2 : 1;
     }
 
     private static List<ResEntry> getResStream(Activity activity) {

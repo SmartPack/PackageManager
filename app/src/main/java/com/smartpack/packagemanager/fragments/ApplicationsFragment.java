@@ -15,6 +15,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -35,7 +36,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
@@ -47,14 +48,16 @@ import com.smartpack.packagemanager.adapters.ApplicationsAdapter;
 import com.smartpack.packagemanager.dialogs.BatchOptionsDialog;
 import com.smartpack.packagemanager.dialogs.BatchResultsDialog;
 import com.smartpack.packagemanager.dialogs.BatchSelectionDialog;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
 import com.smartpack.packagemanager.dialogs.ProgressDialog;
+import com.smartpack.packagemanager.dialogs.UninstallImpossibleDialog;
 import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.PackageData;
 import com.smartpack.packagemanager.utils.PackageDetails;
 import com.smartpack.packagemanager.utils.RootShell;
-import com.smartpack.packagemanager.utils.Serializables.BatchOptionsItems;
-import com.smartpack.packagemanager.utils.Serializables.MenuItems;
-import com.smartpack.packagemanager.utils.Serializables.PackageItems;
+import com.smartpack.packagemanager.serializables.BatchOptionsEntry;
+import com.smartpack.packagemanager.serializables.MenuEntry;
+import com.smartpack.packagemanager.serializables.PackageEntry;
 import com.smartpack.packagemanager.utils.ShizukuShell;
 import com.smartpack.packagemanager.utils.SplitAPKInstaller;
 import com.smartpack.packagemanager.utils.Utils;
@@ -68,9 +71,9 @@ import org.json.JSONObject;
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
-import java.util.ConcurrentModificationException;
+import java.util.LinkedList;
 import java.util.List;
-import java.util.Objects;
+import java.util.Queue;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 import in.sunilpaulmathew.sCommon.APKUtils.sAPKUtils;
@@ -88,15 +91,15 @@ public class ApplicationsFragment extends Fragment {
     private ApplicationsAdapter mRecycleViewAdapter;
     private boolean mExit;
     private int mTabPosition = 2;
-    private List<PackageItems> mData;
-    private final List<String> mBatchList = new CopyOnWriteArrayList<>();
+    private List<PackageEntry> mData;
+    private final Queue<PackageEntry> mBatchList = new LinkedList<>();
     private MaterialAutoCompleteTextView mSearchWord;
     private MaterialButton mBatchOptions, mFAB;
     private ProgressBar mProgress;
     private RecyclerView mRecyclerView;
     private RootShell mRootShell = null;
     private ShizukuShell mShizukuShell = null;
-    private String mPackageNameRemoved = null, mSearchText = null;
+    private String mCurrentUninstallingPackage = null, mPackageToUninstall = null, mSearchText = null;
 
     public ApplicationsFragment() {
     }
@@ -132,8 +135,8 @@ public class ApplicationsFragment extends Fragment {
 
         mSearchWord.setHintTextColor(Color.GRAY);
 
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        mRecyclerView.setHasFixedSize(true);
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
+        mRecyclerView.setHasFixedSize(false);
 
         mRecycleViewAdapter = new ApplicationsAdapter(
                 new CopyOnWriteArrayList<>(),
@@ -213,7 +216,6 @@ public class ApplicationsFragment extends Fragment {
                 mProgress.setVisibility(VISIBLE);
                 mBatchOptions.setVisibility(GONE);
                 mRecyclerView.setVisibility(GONE);
-                mFAB.setVisibility(GONE);
 
                 mData = new CopyOnWriteArrayList<>();
 
@@ -305,9 +307,10 @@ public class ApplicationsFragment extends Fragment {
             details.putExtra(PackageDetailsActivity.APP_NAME_INTENT, item.getAppName());
             details.putExtra(PackageDetailsActivity.PACKAGE_NAME_INTENT, item.getPackageName());
             details.putExtra(PackageDetailsActivity.SYSTEM_APP, item.isSystemApp());
-            details.putExtra(PackageDetailsActivity.LAUNCHER_INTENT, item.launchIntent() != null);
+            details.putExtra(PackageDetailsActivity.UPDATED_SYSTEM_APP, item.isUpdatedSystemApp());
+            details.putExtra(PackageDetailsActivity.LAUNCHER_INTENT, item.launchIntent(requireActivity()) != null);
             details.putExtra(PackageDetailsActivity.APK_PICKED, false);
-            diableOrUninstall.launch(details);
+            packageDetailsLauncher.launch(details);
         };
     }
 
@@ -317,40 +320,28 @@ public class ApplicationsFragment extends Fragment {
     }
 
     private void uninstallUserApp(String packageName) {
+        this.mPackageToUninstall = packageName;
         Intent remove = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + packageName));
         remove.putExtra(Intent.EXTRA_RETURN_RESULT, true);
-        if (mBatchList.isEmpty()) {
-            mPackageNameRemoved = packageName;
-            diableOrUninstall.launch(remove);
-        } else {
-            uninstallApps.launch(remove);
-        }
-    }
-
-    private void handleUninstallEvent() {
-        if (!mBatchList.isEmpty()) {
-            uninstallUserApp(mBatchList.get(0));
-        } else {
-            mBatchOptions.setVisibility(GONE);
-        }
+        uninstallLauncher.launch(remove);
     }
 
     @SuppressLint("StringFormatInvalid")
     private void batchOptionsMenu(Activity activity) {
         new BatchSelectionDialog(mBatchList, requireActivity()) {
             @Override
-            public void apply(List<BatchOptionsItems> data) {
-                List<MenuItems> menuItems = new ArrayList<>();
+            public void apply(Queue<BatchOptionsEntry> data) {
+                List<MenuEntry> menuItems = new ArrayList<>();
                 if (mRootShell.rootAccess() || mShizukuShell.isReady()) {
-                    menuItems.add(new MenuItems(getString(R.string.turn_on_off_selected_question), R.drawable.ic_disable, 0));
+                    menuItems.add(new MenuEntry(getString(R.string.turn_on_off_selected_question), R.drawable.ic_disable, 0));
                 }
-                menuItems.add(new MenuItems(getString(R.string.uninstall_selected_question), R.drawable.ic_delete, 1));
+                menuItems.add(new MenuEntry(getString(R.string.uninstall_selected_question), R.drawable.ic_delete, 1));
                 if (mRootShell.rootAccess() || mShizukuShell.isReady()) {
-                    menuItems.add(new MenuItems(getString(R.string.reset_selected_question), R.drawable.ic_reset, 2));
+                    menuItems.add(new MenuEntry(getString(R.string.reset_selected_question), R.drawable.ic_reset, 2));
                 }
-                menuItems.add(new MenuItems(getString(R.string.export_selected_question), R.drawable.ic_download, 3));
-                menuItems.add(new MenuItems(getString(R.string.export_details_selected_question), R.drawable.ic_rate,  4));
-                menuItems.add(new MenuItems(getString(R.string.select_all), mData.size() != mBatchList.size() ? R.drawable.ic_select_unchecked : R.drawable.ic_select, 5));
+                menuItems.add(new MenuEntry(getString(R.string.export_selected_question), R.drawable.ic_download, 3));
+                menuItems.add(new MenuEntry(getString(R.string.export_details_selected_question), R.drawable.ic_rate,  4));
+                menuItems.add(new MenuEntry(getString(R.string.select_all), mData.size() != mBatchList.size() ? R.drawable.ic_select_unchecked : R.drawable.ic_select, 5));
 
                 new BatchOptionsDialog(menuItems, null, activity) {
                     @Override
@@ -359,7 +350,7 @@ public class ApplicationsFragment extends Fragment {
                             case 0:
                                 new sExecutor() {
                                     private boolean mEmpty = true;
-                                    private final List<BatchOptionsItems> newData = new CopyOnWriteArrayList<>();
+                                    private final Queue<BatchOptionsEntry> newData = new LinkedList<>();
                                     private ProgressDialog mProgressDialog;
 
                                     @Override
@@ -380,9 +371,9 @@ public class ApplicationsFragment extends Fragment {
                                     @Override
                                     public void doInBackground() {
                                         mProgressDialog.setMax(data.size());
-                                        for (BatchOptionsItems batchOptionsItems : data) {
+                                        for (BatchOptionsEntry batchOptionsItems : data) {
                                             if (batchOptionsItems.getPackageName().equals(activity.getPackageName())) {
-                                                newData.add(new BatchOptionsItems(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 0));
+                                                newData.add(new BatchOptionsEntry(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 0));
                                             } else {
                                                 String result;
                                                 if (mRootShell.rootAccess()) {
@@ -391,17 +382,16 @@ public class ApplicationsFragment extends Fragment {
                                                     result = mShizukuShell.runAndGetOutput((sPackageUtils.isEnabled(batchOptionsItems.getPackageName(), activity) ? "pm disable-user --user " : "pm enable --user ") + Utils.getUserID() + " " + batchOptionsItems.getPackageName());
                                                 }
                                                 if (result != null && (!result.contains("new state: disabled") && !result.contains("new state: enabled"))) {
-                                                    newData.add(new BatchOptionsItems(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 1));
+                                                    newData.add(new BatchOptionsEntry(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 1));
                                                 }
                                                 for (int i = 0; i < PackageData.getRawData().size(); i++) {
                                                     if (PackageData.getRawData().get(i).getPackageName().equals(batchOptionsItems.getPackageName())) {
-                                                        PackageItems itemOld = PackageData.getRawData().get(i);
-                                                        PackageItems itemNew = new PackageItems(
+                                                        PackageEntry itemOld = PackageData.getRawData().get(i);
+                                                        PackageEntry itemNew = new PackageEntry(
                                                                 itemOld.getPackageName(),
                                                                 sPackageUtils.getAppName(batchOptionsItems.getPackageName(), requireActivity()).toString() + (sPackageUtils.isEnabled(itemOld.getPackageName(), requireActivity()) ? "" : " (Disabled)"),
                                                                 itemOld.getSourceDir(),
-                                                                itemOld.isRemoved(),
-                                                                requireActivity()
+                                                                itemOld.isRemoved()
                                                         );
                                                         PackageData.getRawData().set(i, itemNew);
                                                         int index = mData.indexOf(itemOld);
@@ -439,7 +429,7 @@ public class ApplicationsFragment extends Fragment {
                                 if (mRootShell.rootAccess() || mShizukuShell.isReady()) {
                                     new sExecutor() {
                                         private boolean mEmpty = true;
-                                        private final List<BatchOptionsItems> mNewData = new CopyOnWriteArrayList<>();
+                                        private final Queue<BatchOptionsEntry> mNewData = new LinkedList<>();
                                         private ProgressDialog mProgressDialog;
                                         @Override
                                         public void onPreExecute() {
@@ -459,9 +449,9 @@ public class ApplicationsFragment extends Fragment {
                                         @Override
                                         public void doInBackground() {
                                             mProgressDialog.setMax(data.size());
-                                            for (BatchOptionsItems batchOptionsItems : data) {
+                                            for (BatchOptionsEntry batchOptionsItems : data) {
                                                 if (batchOptionsItems.getPackageName().equals(activity.getPackageName())) {
-                                                    mNewData.add(new BatchOptionsItems(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 0));
+                                                    mNewData.add(new BatchOptionsEntry(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 0));
                                                 } else {
                                                     String result;
                                                     String cmd = "pm uninstall --user " + Utils.getUserID() + " " + batchOptionsItems.getPackageName();
@@ -473,10 +463,10 @@ public class ApplicationsFragment extends Fragment {
                                                     if (result != null && result.trim().equals("Success")) {
                                                         for (int i = 0; i < PackageData.getRawData().size(); i++) {
                                                             if (PackageData.getRawData().get(i).getPackageName().equals(batchOptionsItems.getPackageName())) {
-                                                                PackageItems packageItems = PackageData.getRawData().get(i);
+                                                                PackageEntry packageItems = PackageData.getRawData().get(i);
                                                                 PackageData.getRawData().remove(packageItems);
                                                                 if (!packageItems.isUserApp()) {
-                                                                    PackageData.getRemovedPackagesData().add(new PackageItems(packageItems.getPackageName(), packageItems.getAppName(), packageItems.getSourceDir(), true, activity));
+                                                                    PackageData.getRemovedPackagesData().add(new PackageEntry(packageItems.getPackageName(), packageItems.getAppName(), packageItems.getSourceDir(), true));
                                                                 }
                                                                 int index = mData.indexOf(packageItems);
                                                                 if (index != -1) {
@@ -485,7 +475,7 @@ public class ApplicationsFragment extends Fragment {
                                                             }
                                                         }
                                                     } else {
-                                                        mNewData.add(new BatchOptionsItems(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 1));
+                                                        mNewData.add(new BatchOptionsEntry(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 1));
                                                     }
                                                 }
                                                 mEmpty = false;
@@ -513,13 +503,13 @@ public class ApplicationsFragment extends Fragment {
                                         }
                                     }.execute();
                                 } else {
-                                    uninstallUserApp(mBatchList.get(0));
+                                    processBatchUninstall();
                                 }
                                 break;
                             case 2:
                                 new sExecutor() {
                                     private boolean mEmpty = true;
-                                    private final List<BatchOptionsItems> newData = new CopyOnWriteArrayList<>();
+                                    private final Queue<BatchOptionsEntry> newData = new LinkedList<>();
                                     private ProgressDialog mProgressDialog;
                                     @Override
                                     public void onPreExecute() {
@@ -539,9 +529,9 @@ public class ApplicationsFragment extends Fragment {
                                     @Override
                                     public void doInBackground() {
                                         mProgressDialog.setMax(data.size());
-                                        for (BatchOptionsItems batchOptionsItems : data) {
+                                        for (BatchOptionsEntry batchOptionsItems : data) {
                                             if (batchOptionsItems.getPackageName().equals(activity.getPackageName())) {
-                                                newData.add(new BatchOptionsItems(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 0));
+                                                newData.add(new BatchOptionsEntry(batchOptionsItems.getName(), batchOptionsItems.getPackageName(), batchOptionsItems.getIcon(), false, 0));
                                             } else {
                                                 if (mRootShell.rootAccess()) {
                                                     mRootShell.runCommand("pm clear " + batchOptionsItems.getPackageName());
@@ -594,7 +584,7 @@ public class ApplicationsFragment extends Fragment {
                                             PackageData.makePackageFolder(activity);
                                             mProgressDialog.setMax(data.size());
                                             File outputFile;
-                                            for (BatchOptionsItems batchOptionsItems : data) {
+                                            for (BatchOptionsEntry batchOptionsItems : data) {
                                                 if (SplitAPKInstaller.isAppBundle(sPackageUtils.getParentDir(batchOptionsItems.getPackageName(), activity))) {
                                                     List<File> mFiles = new ArrayList<>();
                                                     for (final String splitApps : SplitAPKInstaller.splitApks(sPackageUtils.getParentDir(batchOptionsItems.getPackageName(), activity))) {
@@ -626,12 +616,7 @@ public class ApplicationsFragment extends Fragment {
                                                 mProgressDialog.dismiss();
                                             }
                                             if (!mEmpty) {
-                                                new MaterialAlertDialogBuilder(activity)
-                                                        .setIcon(R.mipmap.ic_launcher)
-                                                        .setTitle(R.string.app_name)
-                                                        .setMessage(getString(R.string.export_message_summary, "Downloads -> " + getString(R.string.app_name)))
-                                                        .setPositiveButton(R.string.cancel, (dialog, id) -> {
-                                                        }).show();
+                                                new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, activity), getString(R.string.export_message_summary, "Downloads -> " + getString(R.string.app_name)), requireActivity());
                                             }
                                         }
                                     }.execute();
@@ -663,7 +648,7 @@ public class ApplicationsFragment extends Fragment {
                                             mJSON = new File(PackageData.getPackageDir(activity), "package_details" + System.currentTimeMillis() + " .json");
                                             JSONObject obj = new JSONObject();
                                             JSONArray apps = new JSONArray();
-                                            for (BatchOptionsItems batchOptionsItems : data) {
+                                            for (BatchOptionsEntry batchOptionsItems : data) {
                                                 if (batchOptionsItems.isChecked() && sPackageUtils.isPackageInstalled(batchOptionsItems.getPackageName(), activity)) {
                                                     try {
                                                         apps.put(PackageDetails.getPackageDetails(batchOptionsItems.getPackageName(), activity));
@@ -684,12 +669,7 @@ public class ApplicationsFragment extends Fragment {
                                             mProgressDialog.dismiss();
 
                                             if (!mEmpty) {
-                                                new MaterialAlertDialogBuilder(requireActivity())
-                                                        .setIcon(R.mipmap.ic_launcher)
-                                                        .setTitle(R.string.app_name)
-                                                        .setMessage(getString(R.string.export_details_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mJSON.getName()))
-                                                        .setPositiveButton(R.string.cancel, (dialog, i) -> {
-                                                        }).show();
+                                                new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, activity), getString(R.string.export_details_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mJSON.getName()), requireActivity());
                                             }
                                         }
                                     }.execute();
@@ -697,9 +677,9 @@ public class ApplicationsFragment extends Fragment {
                                 break;
                             case 5:
                                 if (mData.size() != mBatchList.size()) {
-                                    for (PackageItems mPackage : mData) {
-                                        if (!mBatchList.contains(mPackage.getPackageName())) {
-                                            mBatchList.add(mPackage.getPackageName());
+                                    for (PackageEntry mPackage : mData) {
+                                        if (!mBatchList.contains(mPackage)) {
+                                            mBatchList.add(mPackage);
                                         }
                                     }
                                 } else {
@@ -712,6 +692,42 @@ public class ApplicationsFragment extends Fragment {
                 };
             }
         };
+    }
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
+    }
+
+    private void processBatchUninstall() {
+        if (mBatchList.isEmpty()) {
+            mCurrentUninstallingPackage = null;
+            mRecycleViewAdapter.refreshData();
+            return;
+        }
+
+        PackageEntry packageItems = mBatchList.poll();
+        if (packageItems == null) {
+            processBatchUninstall();
+            return;
+        }
+
+        if (packageItems.isUserApp()) {
+            mCurrentUninstallingPackage = packageItems.getPackageName();
+
+            if (mCurrentUninstallingPackage != null) {
+                Intent remove = new Intent(Intent.ACTION_DELETE, Uri.parse("package:" + mCurrentUninstallingPackage));
+                remove.putExtra(Intent.EXTRA_RETURN_RESULT, true);
+                batchUninstallLauncher.launch(remove);
+            }
+        } else {
+            new UninstallImpossibleDialog(packageItems.getAppIcon(), packageItems.getAppName(), requireActivity()) {
+                @Override
+                public void onDismiss() {
+                    processBatchUninstall();
+                }
+            };
+        }
     }
 
     private void loadUI(String searchTxt, Activity activity) {
@@ -764,14 +780,9 @@ public class ApplicationsFragment extends Fragment {
                 }
             }
 
-            @SuppressLint("StringFormatInvalid")
             @Override
             public void onPostExecute() {
                 if (!isAdded() || getActivity() == null) return;
-
-                if (mPackageNameRemoved != null) {
-                    mPackageNameRemoved = null;
-                }
                 mRecycleViewAdapter.updateData(mData);
                 mProgress.setVisibility(GONE);
             }
@@ -779,19 +790,34 @@ public class ApplicationsFragment extends Fragment {
     }
 
     @SuppressLint("StringFormatInvalid")
-    private final ActivityResultLauncher<Intent> diableOrUninstall = registerForActivityResult(
+    private final ActivityResultLauncher<Intent> batchUninstallLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
-                if (result.getResultCode() == Activity.RESULT_OK) {
+                if (mCurrentUninstallingPackage != null) {
+                    if (result.getResultCode() == Activity.RESULT_OK) {
+                        removeItem(mCurrentUninstallingPackage).execute();
+                    } else {
+                        sCommonUtils.toast(getString(R.string.uninstall_status_failed, mCurrentUninstallingPackage), requireActivity()).show();
+                    }
+                    mCurrentUninstallingPackage = null;
+                }
+                processBatchUninstall();
+            }
+    );
+
+    private final ActivityResultLauncher<Intent> packageDetailsLauncher = registerForActivityResult(
+            new ActivityResultContracts.StartActivityForResult(),
+            result -> {
+                if (result.getResultCode() == Activity.RESULT_OK && result.getData() != null) {
                     Intent data = result.getData();
-                    String packageName = Objects.requireNonNull(data).getStringExtra("packageName");
-                    String packageNameDisabled = Objects.requireNonNull(data).getStringExtra("packageNameDisabled");
-                    if (packageName != null) {
-                        if (sPackageUtils.isPackageInstalled(packageName, requireActivity())) {
-                            uninstallUserApp(packageName);
-                        } else {
-                            removeItem(packageName).execute();
-                        }
+                    String packageName = data.getStringExtra("packageName");
+                    String packageNameDisabled = data.getStringExtra("packageNameDisabled");
+                    boolean packageRemoved = data.getBooleanExtra("packageRemoved", false);
+
+                    if (packageRemoved && packageName != null) {
+                        removeItem(packageName).execute();
+                    } else if (packageName != null) {
+                        uninstallUserApp(packageName);
                     } else if (packageNameDisabled != null) {
                         new sExecutor() {
 
@@ -804,13 +830,12 @@ public class ApplicationsFragment extends Fragment {
                             public void doInBackground() {
                                 for (int i=0; i<mData.size(); i++) {
                                     if (mData.get(i).getPackageName().equals(packageNameDisabled)) {
-                                        PackageItems itemOld = mData.get(i);
-                                        PackageItems itemNew = new PackageItems(
+                                        PackageEntry itemOld = mData.get(i);
+                                        PackageEntry itemNew = new PackageEntry(
                                                 itemOld.getPackageName(),
                                                 sPackageUtils.getAppName(itemOld.getPackageName(), requireActivity()).toString() + (sPackageUtils.isEnabled(itemOld.getPackageName(), requireActivity()) ? "" : " (Disabled)"),
                                                 itemOld.getSourceDir(),
-                                                itemOld.isRemoved(),
-                                                requireActivity()
+                                                itemOld.isRemoved()
                                         );
                                         int index = PackageData.getRawData().indexOf(itemOld);
                                         if (index != -1) {
@@ -822,7 +847,6 @@ public class ApplicationsFragment extends Fragment {
                                 }
                             }
 
-                            @SuppressLint("StringFormatInvalid")
                             @Override
                             public void onPostExecute() {
                                 if (!isAdded() || getActivity() == null) return;
@@ -833,40 +857,18 @@ public class ApplicationsFragment extends Fragment {
                                 mRecycleViewAdapter.refreshData();
                             }
                         }.execute();
-                    } else {
-                        removeItem(mPackageNameRemoved).execute();
                     }
                 }
             }
     );
 
-    @SuppressLint("StringFormatInvalid")
-    private final ActivityResultLauncher<Intent> uninstallApps = registerForActivityResult(
+    private final ActivityResultLauncher<Intent> uninstallLauncher = registerForActivityResult(
             new ActivityResultContracts.StartActivityForResult(),
             result -> {
-                if (result.getResultCode() == Activity.RESULT_OK) {
-                    // If uninstallation succeed
-                    try {
-                        for (PackageItems item : PackageData.getRawData()) {
-                            if (item.getPackageName().equals(mBatchList.get(0))) {
-                                PackageData.getRawData().remove(item);
-                                mBatchList.remove(0);
-
-                                int index = mData.indexOf(item);
-                                if (index != -1) {
-                                    mData.remove(index);
-                                    mRecycleViewAdapter.updateData(mData);
-                                }
-                            }
-                        }
-                    } catch (ConcurrentModificationException ignored) {}
-                    handleUninstallEvent();
-                } else {
-                    sCommonUtils.toast(getString(R.string.uninstall_status_failed, sPackageUtils.getAppName(mBatchList.get(0), requireActivity())), requireActivity()).show();
-                    mBatchList.remove(0);
-                    mRecycleViewAdapter.updateData(mData);
-                    handleUninstallEvent();
+                if (result.getResultCode() == Activity.RESULT_OK && mPackageToUninstall != null) {
+                    removeItem(mPackageToUninstall).execute();
                 }
+                mPackageToUninstall = null;
             }
     );
 

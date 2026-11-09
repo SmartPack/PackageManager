@@ -23,8 +23,8 @@ import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.dialogs.BottomMenuDialog;
 import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.RootShell;
-import com.smartpack.packagemanager.utils.Serializables.MenuItems;
-import com.smartpack.packagemanager.utils.Serializables.PermissionsItems;
+import com.smartpack.packagemanager.serializables.MenuEntry;
+import com.smartpack.packagemanager.serializables.PermissionsEntry;
 import com.smartpack.packagemanager.utils.ShizukuShell;
 
 import java.util.ArrayList;
@@ -42,10 +42,10 @@ import in.sunilpaulmathew.sCommon.PermissionUtils.sPermissionUtils;
  */
 public class AppOpsAdapter extends RecyclerView.Adapter<AppOpsAdapter.ViewHolder> {
 
-    private final List<PermissionsItems> data;
+    private final List<PermissionsEntry> data;
     private final String packageName;
 
-    public AppOpsAdapter(List<PermissionsItems> data, String packageName) {
+    public AppOpsAdapter(List<PermissionsEntry> data, String packageName) {
         this.data = data;
         this.packageName = packageName;
     }
@@ -62,7 +62,7 @@ public class AppOpsAdapter extends RecyclerView.Adapter<AppOpsAdapter.ViewHolder
     public void onBindViewHolder(@NonNull AppOpsAdapter.ViewHolder holder, int position) {
         holder.mTitle.setText(this.data.get(position).getTitle().toUpperCase(Locale.getDefault()));
         holder.mDescription.setText(sPermissionUtils.getDescription(this.data.get(position).getTitle(), holder.mDescription.getContext()));
-        holder.mStatus.setText(holder.mStatus.getContext().getString(R.string.status, this.data.get(position).getDescription().toUpperCase(Locale.getDefault())));
+        holder.mStatus.setText(holder.itemView.getContext().getString(R.string.status, this.data.get(position).getDescription().toUpperCase(Locale.getDefault())));
 
         AppSettings.setSlideInAnimation(holder.mStatus, position);
     }
@@ -72,7 +72,7 @@ public class AppOpsAdapter extends RecyclerView.Adapter<AppOpsAdapter.ViewHolder
         return this.data.size();
     }
 
-    public void updateData(@NonNull List<PermissionsItems> newData) {
+    public void updateData(@NonNull List<PermissionsEntry> newData) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
             public int getOldListSize() {
@@ -86,15 +86,15 @@ public class AppOpsAdapter extends RecyclerView.Adapter<AppOpsAdapter.ViewHolder
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                PermissionsItems oldItem = data.get(oldItemPosition);
-                PermissionsItems newItem = newData.get(newItemPosition);
+                PermissionsEntry oldItem = data.get(oldItemPosition);
+                PermissionsEntry newItem = newData.get(newItemPosition);
                 return Objects.equals(oldItem.getTitle(), newItem.getTitle());
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                PermissionsItems oldItem = data.get(oldItemPosition);
-                PermissionsItems newItem = newData.get(newItemPosition);
+                PermissionsEntry oldItem = data.get(oldItemPosition);
+                PermissionsEntry newItem = newData.get(newItemPosition);
 
                 return oldItem == newItem;
             }
@@ -124,12 +124,12 @@ public class AppOpsAdapter extends RecyclerView.Adapter<AppOpsAdapter.ViewHolder
                             .setCancelable(false)
                             .setPositiveButton(R.string.got_it, (dialog, id) -> sCommonUtils.saveBoolean("firstOpsAttempt", false, v.getContext())).show();
                 } else {
-                    List<MenuItems> menuItems = new ArrayList<>();
-                    menuItems.add(new MenuItems(v.getContext().getString(R.string.operations_allow_title), v.getContext().getString(R.string.operations_allow_description), 0));
-                    menuItems.add(new MenuItems(v.getContext().getString(R.string.operations_ignore_title), v.getContext().getString(R.string.operations_ignore_description), 1));
-                    menuItems.add(new MenuItems(v.getContext().getString(R.string.operations_deny_title), v.getContext().getString(R.string.operations_deny_description), 2));
-                    menuItems.add(new MenuItems(v.getContext().getString(R.string.operations_default_title), v.getContext().getString(R.string.operations_default_description), 3));
-                    menuItems.add(new MenuItems(v.getContext().getString(R.string.operations_foreground_title), v.getContext().getString(R.string.operations_foreground_description), 4));
+                    List<MenuEntry> menuItems = new ArrayList<>();
+                    menuItems.add(new MenuEntry(v.getContext().getString(R.string.operations_allow_title), v.getContext().getString(R.string.operations_allow_description), 0));
+                    menuItems.add(new MenuEntry(v.getContext().getString(R.string.operations_ignore_title), v.getContext().getString(R.string.operations_ignore_description), 1));
+                    menuItems.add(new MenuEntry(v.getContext().getString(R.string.operations_deny_title), v.getContext().getString(R.string.operations_deny_description), 2));
+                    menuItems.add(new MenuEntry(v.getContext().getString(R.string.operations_default_title), v.getContext().getString(R.string.operations_default_description), 3));
+                    menuItems.add(new MenuEntry(v.getContext().getString(R.string.operations_foreground_title), v.getContext().getString(R.string.operations_foreground_description), 4));
 
                     new BottomMenuDialog(menuItems, sCommonUtils.getDrawable(R.drawable.ic_shield, v.getContext()), data.get(getBindingAdapterPosition()).getDescription(), data.get(getBindingAdapterPosition()).getTitle().toUpperCase(Locale.getDefault()), sPermissionUtils.getDescription(data.get(getBindingAdapterPosition()).getTitle().toUpperCase(Locale.getDefault()), v.getContext()), v.getContext()) {
                         @Override

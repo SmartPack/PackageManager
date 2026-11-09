@@ -13,6 +13,7 @@ import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -63,13 +64,14 @@ public class SplitAPKsAdapter extends RecyclerView.Adapter<SplitAPKsAdapter.View
     @Override
     public void onBindViewHolder(@NonNull SplitAPKsAdapter.ViewHolder holder, int position) {
         String splitAPKItem = this.data.get(position);
+        Context context = holder.itemView.getContext();
         holder.mName.setText(splitAPKItem);
-        holder.mSize.setText(sAPKUtils.getAPKSize(new File(sPackageUtils.getParentDir(packageName, holder.mIcon
-                .getContext()) + "/" + splitAPKItem).length()));
-        if (sAPKUtils.getAPKIcon(sPackageUtils.getParentDir(packageName, holder.mIcon
-                .getContext()) + "/" + splitAPKItem, holder.mIcon.getContext()) != null) {
-            holder.mIcon.setImageDrawable(sAPKUtils.getAPKIcon(sPackageUtils.getParentDir(packageName, holder.mIcon
-                    .getContext()) + "/" +splitAPKItem, holder.mIcon.getContext()));
+        holder.mSize.setText(sAPKUtils.getAPKSize(new File(sPackageUtils.getParentDir(packageName,
+                context) + "/" + splitAPKItem).length()));
+        if (sAPKUtils.getAPKIcon(sPackageUtils.getParentDir(packageName, context) + "/" +
+                splitAPKItem, context) != null) {
+            holder.mIcon.setImageDrawable(sAPKUtils.getAPKIcon(sPackageUtils.getParentDir(packageName,
+                    context) + "/" +splitAPKItem, context));
         }
 
         if (batchList.contains(splitAPKItem)) {
@@ -105,8 +107,8 @@ public class SplitAPKsAdapter extends RecyclerView.Adapter<SplitAPKsAdapter.View
         holder.mExport.setOnClickListener(v -> {
             int currentPos = holder.getBindingAdapterPosition();
             if (currentPos != RecyclerView.NO_POSITION) {
-                PackageExplorer.copyToStorage(sPackageUtils.getParentDir(packageName, holder.mIcon
-                        .getContext()) + "/" + data.get(currentPos), packageName, activity);
+                PackageExplorer.copyToStorage(sPackageUtils.getParentDir(packageName, v.getContext()) + "/" +
+                        data.get(currentPos), packageName, activity);
             }
         });
 

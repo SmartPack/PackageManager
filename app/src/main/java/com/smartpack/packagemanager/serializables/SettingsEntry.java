@@ -6,7 +6,7 @@
  *
  */
 
-package com.smartpack.packagemanager.utils.Serializables;
+package com.smartpack.packagemanager.serializables;
 
 import android.graphics.drawable.Drawable;
 
@@ -15,22 +15,14 @@ import java.io.Serializable;
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on February 10, 2020
  */
-public class SettingsItems implements Serializable {
+public class SettingsEntry implements Serializable {
 
     private String mDescription;
     private final String mTitle, mUrl;
     private final Drawable mIcon;
     private final int mID;
 
-    public SettingsItems(String title, String description, Drawable icon, String url, int id) {
-        this.mTitle = title;
-        this.mDescription = description;
-        this.mIcon = icon;
-        this.mUrl = url;
-        this.mID = id;
-    }
-
-    public SettingsItems(String title, String description, Drawable icon, int id) {
+    public SettingsEntry(String title, String description, Drawable icon, int id) {
         this.mTitle = title;
         this.mDescription = description;
         this.mIcon = icon;
@@ -38,7 +30,7 @@ public class SettingsItems implements Serializable {
         this.mID = id;
     }
 
-    public SettingsItems(String title, String description, Drawable icon, String url) {
+    public SettingsEntry(String title, String description, Drawable icon, String url) {
         this.mTitle = title;
         this.mDescription = description;
         this.mIcon = icon;
@@ -46,7 +38,7 @@ public class SettingsItems implements Serializable {
         this.mID = 0;
     }
 
-    public SettingsItems(String title) {
+    public SettingsEntry(String title) {
         this.mTitle = title;
         this.mDescription = null;
         this.mIcon = null;
@@ -71,7 +63,7 @@ public class SettingsItems implements Serializable {
     }
 
     public boolean isSectionHeading() {
-        return this.mID == 0 && this.mTitle != null && this.mUrl != null && this.mDescription == null;
+        return this.mID == 0 && this.mUrl == null;
     }
 
     public boolean isWebLink() {

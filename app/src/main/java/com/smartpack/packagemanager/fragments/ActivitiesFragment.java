@@ -12,6 +12,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -19,14 +20,16 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.ActivitiesAdapter;
+import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.PackageDetails;
 
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
@@ -35,6 +38,8 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on February 16, 2021
  */
 public class ActivitiesFragment extends Fragment {
+
+    private RecyclerView mRecyclerView;
     private String mPackageName;
 
     public ActivitiesFragment() {
@@ -67,13 +72,12 @@ public class ActivitiesFragment extends Fragment {
         new sExecutor() {
             private ActivitiesAdapter mRecycleViewAdapter;
             private ProgressBar mProgressBar;
-            private RecyclerView mRecyclerView;
             @Override
             public void onPreExecute() {
                 mProgressBar = mRootView.findViewById(R.id.progress);
                 mRecyclerView = mRootView.findViewById(R.id.recycler_view);
                 mProgressBar.setVisibility(VISIBLE);
-                mRecyclerView.setLayoutManager(new LinearLayoutManager(requireActivity()));
+                mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
                 mRecyclerView.addItemDecoration(new DividerItemDecoration(requireActivity(), DividerItemDecoration.VERTICAL));
             }
 
@@ -102,6 +106,11 @@ public class ActivitiesFragment extends Fragment {
         });
 
         return mRootView;
+    }
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
     }
 
 }

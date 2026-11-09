@@ -53,7 +53,7 @@ public class MultipleAPKsTasks extends sExecutor {
         mProgressDialog.setTitle(mActivity.getString(R.string.preparing_message));
         mProgressDialog.show();
 
-        sFileUtils.delete(mActivity.getExternalFilesDir("APK"));
+        sFileUtils.delete(Objects.requireNonNull(mActivity.getExternalFilesDir("APK")));
         mAPKs = new ArrayList<>();
     }
 

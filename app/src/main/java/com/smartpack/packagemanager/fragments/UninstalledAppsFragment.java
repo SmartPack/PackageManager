@@ -14,6 +14,7 @@ import static android.view.View.VISIBLE;
 import android.annotation.SuppressLint;
 import android.content.Context;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -24,23 +25,24 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.activities.SettingsActivity;
 import com.smartpack.packagemanager.adapters.UninstalledAppsAdapter;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
 import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.PackageData;
 import com.smartpack.packagemanager.utils.RecyclerViewSwipeListener;
 import com.smartpack.packagemanager.utils.RootShell;
-import com.smartpack.packagemanager.utils.Serializables.PackageItems;
+import com.smartpack.packagemanager.serializables.PackageEntry;
 import com.smartpack.packagemanager.utils.ShizukuShell;
 import com.smartpack.packagemanager.utils.Utils;
 
@@ -62,8 +64,9 @@ public class UninstalledAppsFragment extends Fragment {
     private MaterialButton mBatch, mSort;
     private ProgressBar mProgress;
     private UninstalledAppsAdapter mRecycleViewAdapter;
-    private List<PackageItems> mData;
+    private List<PackageEntry> mData;
     private final List<String> mRestoreList = new CopyOnWriteArrayList<>();
+    private RecyclerView mRecyclerView;
     private RecyclerViewSwipeListener mRecyclerViewSwipeListener;
     private RootShell mRootShell = null;
     private ShizukuShell mShizukuShell = null;
@@ -80,9 +83,9 @@ public class UninstalledAppsFragment extends Fragment {
         MaterialButton mSearch = mRootView.findViewById(R.id.search_icon);
         mSort = mRootView.findViewById(R.id.sort_icon);
         mProgress = mRootView.findViewById(R.id.progress);
-        RecyclerView mRecyclerView = mRootView.findViewById(R.id.recycler_view);
+        mRecyclerView = mRootView.findViewById(R.id.recycler_view);
 
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
         mRecyclerView.setHasFixedSize(true);
 
         mRecycleViewAdapter = new UninstalledAppsAdapter(
@@ -219,9 +222,9 @@ public class UninstalledAppsFragment extends Fragment {
         }.execute();
     }
 
-    private List<PackageItems> getData(String searchTxt, Context context) {
+    private List<PackageEntry> getData(String searchTxt, Context context) {
         mData = new ArrayList<>();
-        for (PackageItems packageItems : PackageData.getRemovedPackagesData()) {
+        for (PackageEntry packageItems : PackageData.getRemovedPackagesData()) {
             if (searchTxt == null || packageItems.getPackageName().contains(searchTxt)) {
                 mData.add(packageItems);
             }
@@ -243,7 +246,7 @@ public class UninstalledAppsFragment extends Fragment {
             @Override
             public void doInBackground() {
                 for (String packageName : mRestoreList) {
-                    PackageItems packageItems = PackageData.getRemovedPackagesData().stream()
+                    PackageEntry packageItems = PackageData.getRemovedPackagesData().stream()
                             .filter(item -> packageName.equals(item.getPackageName()))
                             .findFirst()
                             .orElse(null);
@@ -261,7 +264,7 @@ public class UninstalledAppsFragment extends Fragment {
                     }
                     if (packageItems != null) {
                         PackageData.getRemovedPackagesData().remove(packageItems);
-                        PackageData.getRawData().add(new PackageItems(packageItems.getPackageName(), packageItems.getAppName(), packageItems.getSourceDir(), false, context));
+                        PackageData.getRawData().add(new PackageEntry(packageItems.getPackageName(), packageItems.getAppName(), packageItems.getSourceDir(), false));
                     }
                 }
             }
@@ -271,13 +274,14 @@ public class UninstalledAppsFragment extends Fragment {
                 mRestoreList.clear();
                 mRecycleViewAdapter.updateData(mData);
                 mProgress.setVisibility(GONE);
-                new MaterialAlertDialogBuilder(context)
-                        .setIcon(R.mipmap.ic_launcher)
-                        .setTitle(getString(R.string.restore_success_message))
-                        .setPositiveButton(R.string.cancel, (dialog, id) -> {
-                        }).show();
+                new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, requireActivity()), getString(R.string.restore_success_message), context);
             }
         };
+    }
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
     }
 
     @Override

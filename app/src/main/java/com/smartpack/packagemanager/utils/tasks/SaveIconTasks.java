@@ -8,18 +8,20 @@
 
 package com.smartpack.packagemanager.utils.tasks;
 
+import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Bitmap;
 
 import com.smartpack.packagemanager.R;
-import com.smartpack.packagemanager.dialogs.ExportSuccessDialog;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
 import com.smartpack.packagemanager.utils.PackageData;
 
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 
+import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
 import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 
@@ -59,9 +61,10 @@ public class SaveIconTasks extends sExecutor {
         } catch (IOException ignored) {}
     }
 
+    @SuppressLint("StringFormatInvalid")
     @Override
     public void onPostExecute() {
-        new ExportSuccessDialog("Downloads -> " + mActivity.getString(R.string.app_name) + " -> " + mPackageName, mActivity);
+        new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, mActivity), mActivity.getString(R.string.export_success_message, "Downloads -> " + mActivity.getString(R.string.app_name) + " -> " + mPackageName), mActivity);
     }
 
 }

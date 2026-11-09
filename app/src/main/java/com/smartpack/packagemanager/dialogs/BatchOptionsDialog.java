@@ -1,22 +1,20 @@
 package com.smartpack.packagemanager.dialogs;
 
-import static android.view.View.GONE;
-import static android.view.View.VISIBLE;
-
 import android.content.Context;
-import android.graphics.drawable.Drawable;
+import android.content.DialogInterface;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
-import androidx.appcompat.widget.AppCompatImageButton;
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
-import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.BottomMenuAdapter;
-import com.smartpack.packagemanager.utils.Serializables.MenuItems;
+import com.smartpack.packagemanager.serializables.MenuEntry;
 
 import java.util.List;
 
@@ -25,7 +23,7 @@ import java.util.List;
  */
 public abstract class BatchOptionsDialog extends BottomSheetDialog {
 
-    public BatchOptionsDialog(List<MenuItems> menuItems, String currentStatus, Context context) {
+    public BatchOptionsDialog(List<MenuEntry> menuItems, String currentStatus, Context context) {
         super(context);
 
         View rootView = View.inflate(context, R.layout.layout_batch_options, null);
@@ -38,6 +36,20 @@ public abstract class BatchOptionsDialog extends BottomSheetDialog {
             onMenuItemClicked(id);
             dismiss();
         }, currentStatus == null));
+
+        rootView.post(() -> {
+            FrameLayout bottomSheet = findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                bottomSheet.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+
+                BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+                behavior.setFitToContents(true);
+            }
+        });
+
+        setOnDismissListener(DialogInterface::dismiss);
         setContentView(rootView);
         show();
     }

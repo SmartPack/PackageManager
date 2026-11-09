@@ -2,12 +2,14 @@ package navView;
 
 import android.content.Context;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.util.AttributeSet;
 import android.view.View;
 import android.widget.FrameLayout;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentActivity;
 import androidx.fragment.app.FragmentManager;
@@ -28,6 +30,7 @@ import java.util.List;
  */
 public class NavView extends FrameLayout {
 
+    private final LinearLayoutCompat layoutMain;
     private final MaterialButton extraButton;
     private final RecyclerView recyclerView;
     private NavViewAdapter adapter;
@@ -37,10 +40,12 @@ public class NavView extends FrameLayout {
         super(context, attrs);
 
         View view = inflate(context, R.layout.layout_navview, this);
+
+        layoutMain = view.findViewById(R.id.layout_main);
         recyclerView = view.findViewById(R.id.recycler_view);
         extraButton = view.findViewById(R.id.button);
 
-        recyclerView.setLayoutManager(new LinearLayoutManager(context, LinearLayoutManager.HORIZONTAL, false));
+        setOrientation(getResources().getConfiguration(), context);
     }
 
     private Fragment getOrCreateFragment(NavViewEntry.FragmentSupplier supplier, int position) {
@@ -71,6 +76,33 @@ public class NavView extends FrameLayout {
             }
         });
         recyclerView.setAdapter(adapter);
+    }
+
+    public void setOrientation(Configuration configuration, Context context) {
+        boolean landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE;
+
+        if (layoutMain != null) {
+            layoutMain.setOrientation(landscape ? LinearLayoutCompat.VERTICAL : LinearLayoutCompat.HORIZONTAL);
+        }
+
+        if (recyclerView != null) {
+            recyclerView.setLayoutManager(new LinearLayoutManager(context, landscape ? LinearLayoutManager.VERTICAL : LinearLayoutManager.HORIZONTAL, false));
+            LinearLayoutCompat.LayoutParams rvParams = (LinearLayoutCompat.LayoutParams) recyclerView.getLayoutParams();
+            if (rvParams == null) {
+                rvParams = new LinearLayoutCompat.LayoutParams(0, 0);
+            }
+
+            if (landscape) {
+                rvParams.width = LinearLayoutCompat.LayoutParams.WRAP_CONTENT;
+                rvParams.height = 0;
+            } else {
+                rvParams.width = 0;
+                rvParams.height = LinearLayoutCompat.LayoutParams.WRAP_CONTENT;
+            }
+            rvParams.weight = 1.0f;
+            recyclerView.setLayoutParams(rvParams);
+        }
+        requestLayout();
     }
 
     public interface OnItemSelectedListener {

@@ -14,6 +14,7 @@ import static android.view.View.VISIBLE;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -31,7 +32,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
@@ -63,6 +64,7 @@ public class ApksFragment extends Fragment {
     private MaterialAutoCompleteTextView mSearchWord;
     private MaterialButton mBatch, mFAB;
     private ProgressBar mProgress;
+    private RecyclerView mRecyclerView;
     private String mSearchText = null;
 
     public ApksFragment() {
@@ -95,11 +97,11 @@ public class ApksFragment extends Fragment {
         mBatch = mRootView.findViewById(R.id.batch);
         mFAB = mRootView.findViewById(R.id.fab);
         mProgress = mRootView.findViewById(R.id.progress);
-        RecyclerView mRecyclerView = mRootView.findViewById(R.id.recycler_view);
+        mRecyclerView = mRootView.findViewById(R.id.recycler_view);
 
         mBatch.setText(R.string.delete_selected);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(requireContext()));
-        mRecyclerView.setHasFixedSize(true);
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
+        mRecyclerView.setHasFixedSize(false);
 
         mRecycleViewAdapter = new ApksAdapter(
                 new CopyOnWriteArrayList<>(),
@@ -269,6 +271,11 @@ public class ApksFragment extends Fragment {
                 }
             }
     );
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
+    }
 
     @Override
     public void onDestroy() {

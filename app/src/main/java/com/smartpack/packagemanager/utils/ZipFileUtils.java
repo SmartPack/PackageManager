@@ -21,6 +21,7 @@ import net.lingala.zip4j.model.FileHeader;
 import java.io.File;
 import java.io.IOException;
 import java.util.List;
+import java.util.Objects;
 
 import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 
@@ -84,10 +85,10 @@ public class ZipFileUtils extends ZipFile {
         }
     }
 
-    private static File getFileFromUri(Uri uri, Context context) throws IOException {
+    private static File getFileFromUri(Uri uri, Context context) {
         // If it's already a file:// URI, return directly
         if ("file".equalsIgnoreCase(uri.getScheme())) {
-            return new File(uri.getPath());
+            return new File(Objects.requireNonNull(uri.getPath()));
         } else {
             File tempFile = new File(context.getCacheDir(), "tmpZip.zip");
             sFileUtils.copy(uri, tempFile, context);

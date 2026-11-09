@@ -23,16 +23,18 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.BuildConfig;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.activities.ImageViewActivity;
 import com.smartpack.packagemanager.utils.AppSettings;
-import com.smartpack.packagemanager.utils.Serializables.PackageItems;
+import com.smartpack.packagemanager.serializables.PackageEntry;
 
 import java.util.List;
 import java.util.Objects;
+import java.util.Queue;
 
 import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.PackageUtils.sPackageUtils;
@@ -42,12 +44,12 @@ import in.sunilpaulmathew.sCommon.PackageUtils.sPackageUtils;
  */
 public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapter.ViewHolder> {
 
-    private final List<PackageItems> data;
-    private final List<String> batchList;
+    private final List<PackageEntry> data;
+    private final Queue<PackageEntry> batchList;
     private final MaterialButton batchButton;
     private final OnItemClickListener clickListener;
 
-    public ApplicationsAdapter(@NonNull List<PackageItems> data, @NonNull List<String> batchList, @NonNull MaterialButton batchButton, @NonNull OnItemClickListener clickListener) {
+    public ApplicationsAdapter(@NonNull List<PackageEntry> data, @NonNull Queue<PackageEntry> batchList, @NonNull MaterialButton batchButton, @NonNull OnItemClickListener clickListener) {
         this.data = data;
         this.batchList = batchList;
         this.batchButton = batchButton;
@@ -65,14 +67,14 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
     @Override
     public void onBindViewHolder(@NonNull ApplicationsAdapter.ViewHolder holder, int position) {
         try {
-            PackageItems packageItems = this.data.get(position);
+            PackageEntry packageItems = this.data.get(position);
 
             if (!sPackageUtils.isPackageInstalled(packageItems.getPackageName(), holder.appID.getContext())) {
                 return;
             }
-            packageItems.loadAppIcon(holder.appIcon);
+            packageItems.loadAppIcon(holder.cardView, holder.appIcon);
 
-            if (batchList.contains(packageItems.getPackageName())) {
+            if (batchList.contains(packageItems)) {
                 holder.checkBox.setVisibility(VISIBLE);
                 holder.appIcon.setVisibility(GONE);
                 holder.checkBox.setChecked(true);
@@ -87,7 +89,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
             holder.appID.setText(packageItems.getPackageName());
             holder.appName.setText(packageItems.getAppName());
 
-            if (packageItems.launchIntent() != null) {
+            if (packageItems.launchIntent(holder.open.getContext()) != null) {
                 holder.open.setVisibility(View.VISIBLE);
                 holder.open.setIconResource(R.drawable.ic_open);
             } else {
@@ -100,7 +102,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
                 int currentPos = holder.getBindingAdapterPosition();
                 if (currentPos != RecyclerView.NO_POSITION) {
                     sCommonUtils.toast(v.getContext().getString(R.string.batch_list_added, data.get(currentPos).getAppName()), v.getContext()).show();
-                    batchList.add(this.data.get(currentPos).getPackageName());
+                    batchList.add(this.data.get(currentPos));
                     notifyItemChanged(currentPos);
                     toggleBatchMenu();
                 }
@@ -115,7 +117,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
                     }
                     sCommonUtils.toast(v.getContext().getString(R.string.batch_list_removed, data.get(position).getAppName()), v.getContext()).show();
 
-                    batchList.remove(this.data.get(currentPos).getPackageName());
+                    batchList.remove(this.data.get(currentPos));
                     notifyItemChanged(currentPos);
                     toggleBatchMenu();
                 }
@@ -128,10 +130,10 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
                         sCommonUtils.toast(v.getContext().getString(R.string.package_removed), v.getContext()).show();
                         return true;
                     }
-                    Intent imageView = new Intent(holder.appIcon.getContext(), ImageViewActivity.class);
+                    Intent imageView = new Intent(v.getContext(), ImageViewActivity.class);
                     imageView.putExtra(ImageViewActivity.APP_NAME_INTENT, data.get(currentPos).getAppName());
                     imageView.putExtra(ImageViewActivity.PACKAGE_INTENT, data.get(currentPos).getPackageName());
-                    holder.appIcon.getContext().startActivity(imageView);
+                    v.getContext().startActivity(imageView);
                 }
                 return true;
             });
@@ -166,7 +168,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
         }
     }
 
-    public void updateData(@NonNull List<PackageItems> newData) {
+    public void updateData(@NonNull List<PackageEntry> newData) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
             public int getOldListSize() {
@@ -180,16 +182,16 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                PackageItems oldItem = data.get(oldItemPosition);
-                PackageItems newItem = newData.get(newItemPosition);
+                PackageEntry oldItem = data.get(oldItemPosition);
+                PackageEntry newItem = newData.get(newItemPosition);
 
                 return Objects.equals(oldItem.getPackageName(), newItem.getPackageName());
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                PackageItems oldItem = data.get(oldItemPosition);
-                PackageItems newItem = newData.get(newItemPosition);
+                PackageEntry oldItem = data.get(oldItemPosition);
+                PackageEntry newItem = newData.get(newItemPosition);
 
                 return Objects.equals(oldItem.getPackageName(), newItem.getPackageName())
                         && Objects.equals(oldItem.getUpdatedTime(), newItem.getUpdatedTime());
@@ -216,6 +218,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private final AppCompatImageButton appIcon;
         private final MaterialButton open;
+        private final MaterialCardView cardView;
         private final MaterialCheckBox checkBox;
         private final MaterialTextView appName;
         private final MaterialTextView appID;
@@ -225,6 +228,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
             super(view);
             view.setOnClickListener(this);
             this.appIcon = view.findViewById(R.id.icon);
+            this.cardView = view.findViewById(R.id.card);
             this.open = view.findViewById(R.id.open);
             this.appName = view.findViewById(R.id.title);
             this.appID = view.findViewById(R.id.description);
@@ -236,16 +240,16 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
         public void onClick(View view) {
             int currentPos = getBindingAdapterPosition();
             if (currentPos == RecyclerView.NO_POSITION) return;
-            PackageItems packageItems = data.get(currentPos);
+            PackageEntry packageItems = data.get(currentPos);
             if (!sPackageUtils.isPackageInstalled(packageItems.getPackageName(), view.getContext())) {
                 sCommonUtils.toast(view.getContext().getString(R.string.package_removed), view.getContext()).show();
                 return;
             }
 
-            if (batchList.contains(packageItems.getPackageName())) {
+            if (batchList.contains(packageItems)) {
                 sCommonUtils.toast(view.getContext().getString(R.string.batch_list_removed, data.get(currentPos).getAppName()), view.getContext()).show();
                 view.post(() -> {
-                    batchList.remove(packageItems.getPackageName());
+                    batchList.remove(packageItems);
                     notifyItemChanged(currentPos);
                     toggleBatchMenu();
                 });
@@ -257,7 +261,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
     }
 
     public interface OnItemClickListener {
-        void onItemClick(PackageItems packageItems);
+        void onItemClick(PackageEntry packageItems);
     }
 
 }

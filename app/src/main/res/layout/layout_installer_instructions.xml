@@ -1,25 +1,36 @@
 <androidx.appcompat.widget.LinearLayoutCompat
-    android:id="@+id/layout_root"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:orientation="vertical" >
+    android:layout_gravity="center"
+    android:orientation="vertical"
+    android:gravity="center" >
 
-    <FrameLayout
+    <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:gravity="top|center_vertical"
-        android:layout_marginHorizontal="10dp"
-        android:layout_marginVertical="5dp" >
+        android:layout_marginHorizontal="15sp"
+        android:layout_marginVertical="5sp"
+        android:orientation="horizontal"
+        android:layout_gravity="center"
+        android:gravity="center|start" >
+
+        <androidx.appcompat.widget.AppCompatImageButton
+            android:layout_width="24sp"
+            android:layout_height="24sp"
+            android:scaleType="fitCenter"
+            android:src="@mipmap/ic_launcher"
+            android:background="@null" />
 
         <com.google.android.material.textview.MaterialTextView
-            android:layout_width="wrap_content"
+            android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:text="@string/split_apk_installer"
             android:layout_marginStart="10dp"
-            android:layout_marginEnd="80dp"
-            style="@style/AppTheme.Title" />
+            android:layout_weight="1"
+            android:textStyle="bold"
+            android:textSize="20sp" />
 
         <com.google.android.material.button.MaterialButton
             android:id="@+id/add_button"
@@ -32,7 +43,7 @@
             android:layout_marginEnd="5dp"
             app:icon="@drawable/ic_add"
             android:gravity="center" />
-    </FrameLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
 
     <com.google.android.material.card.MaterialCardView
         android:layout_width="match_parent"
@@ -131,10 +142,13 @@
         </androidx.appcompat.widget.LinearLayoutCompat>
     </com.google.android.material.card.MaterialCardView>
 
-    <FrameLayout
-        android:layout_width="match_parent"
+    <androidx.appcompat.widget.LinearLayoutCompat
+        android:id="@+id/hide_layout"
+        android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:layout_marginStart="5dp" >
+        android:layout_marginHorizontal="10dp"
+        android:layout_gravity="center|end"
+        android:gravity="center" >
 
         <com.google.android.material.textview.MaterialTextView
             android:layout_width="wrap_content"
@@ -152,5 +166,5 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:layout_gravity="end" />
-    </FrameLayout>
+    </androidx.appcompat.widget.LinearLayoutCompat>
 </androidx.appcompat.widget.LinearLayoutCompat>

@@ -1,26 +1,29 @@
 <com.google.android.material.card.MaterialCardView
+    android:id="@+id/card"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_marginHorizontal="5dp"
-    android:layout_marginVertical="2dp"
+    android:layout_marginHorizontal="10dp"
+    android:layout_marginVertical="5dp"
     android:layout_gravity="center"
     app:strokeWidth="0dp" >
 
         <androidx.appcompat.widget.LinearLayoutCompat
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:gravity="start|center_vertical"
             android:orientation="horizontal"
+            android:layout_gravity="center"
+            android:layout_margin="5dp"
+            android:gravity="center"
             android:padding="5dp" >
 
                 <androidx.appcompat.widget.LinearLayoutCompat
                     android:layout_width="50dp"
                     android:layout_height="50dp"
-                    android:orientation="vertical"
+                    android:layout_marginStart="2dp"
                     android:layout_marginEnd="10dp"
-                    android:layout_marginStart="2dp" >
+                    android:orientation="vertical" >
 
                         <androidx.appcompat.widget.AppCompatImageButton
                             android:id="@+id/icon"
@@ -38,56 +41,47 @@
                             android:visibility="gone" />
                 </androidx.appcompat.widget.LinearLayoutCompat>
 
-                <FrameLayout
-                    android:layout_width="match_parent"
+                <androidx.appcompat.widget.LinearLayoutCompat
+                    android:layout_width="0dp"
                     android:layout_height="wrap_content"
-                    android:layout_gravity="center"
-                    android:gravity="end|center" >
+                    android:orientation="vertical"
+                    android:layout_weight="1">
 
-                        <androidx.appcompat.widget.LinearLayoutCompat
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/title"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginEnd="50sp"
-                            android:orientation="vertical" >
+                            android:textStyle="bold"
+                            android:focusable="false"
+                            android:ellipsize="end"
+                            android:textSize="17sp"
+                            android:maxLines="1" />
 
-                                <com.google.android.material.textview.MaterialTextView
-                                    android:id="@+id/title"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:focusable="false"
-                                    android:textStyle="bold"
-                                    android:ellipsize="end"
-                                    android:textSize="17sp"
-                                    android:maxLines="1" />
-
-                                <com.google.android.material.textview.MaterialTextView
-                                    android:id="@+id/description"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:focusable="false"
-                                    android:ellipsize="end"
-                                    android:maxLines="1" />
-
-                                <com.google.android.material.textview.MaterialTextView
-                                    android:id="@+id/size"
-                                    android:layout_width="wrap_content"
-                                    android:layout_height="wrap_content"
-                                    android:layout_gravity="center_vertical"
-                                    android:textStyle="italic"
-                                    android:clickable="false"
-                                    android:visibility="gone"
-                                    android:gravity="start" />
-                        </androidx.appcompat.widget.LinearLayoutCompat>
-
-                        <com.google.android.material.button.MaterialButton
-                            android:id="@+id/open"
-                            android:layout_width="wrap_content"
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/description"
+                            android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            style="?attr/materialIconButtonFilledTonalStyle"
-                            android:layout_gravity="center|end"
-                            app:iconTint="?attr/colorPrimary"
+                            android:focusable="false"
+                            android:ellipsize="end"
+                            android:maxLines="1" />
+
+                        <com.google.android.material.textview.MaterialTextView
+                            android:id="@+id/size"
+                            android:layout_width="match_parent"
+                            android:layout_height="wrap_content"
+                            android:textStyle="italic"
                             android:visibility="gone"
-                            android:gravity="center" />
-                </FrameLayout>
+                            android:clickable="false"
+                            android:gravity="start" />
+                </androidx.appcompat.widget.LinearLayoutCompat>
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/open"
+                    style="?attr/materialIconButtonFilledTonalStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    app:iconTint="?attr/colorPrimary"
+                    android:layout_marginStart="8dp"
+                    android:visibility="gone" />
         </androidx.appcompat.widget.LinearLayoutCompat>
 </com.google.android.material.card.MaterialCardView>

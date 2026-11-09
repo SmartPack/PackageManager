@@ -6,7 +6,7 @@
  *
  */
 
-package com.smartpack.packagemanager.utils.Serializables;
+package com.smartpack.packagemanager.serializables;
 
 import android.graphics.drawable.Drawable;
 
@@ -15,18 +15,27 @@ import java.io.Serializable;
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on March 31, 2023
  */
-public class PackageInfoItems implements Serializable {
+public class PackageInfoEntry implements Serializable {
 
     private final Drawable mActionIcon;
     private final String mTitle, mDescription, mDescriptionOne, mDescriptionTwo, mActionText;
 
-    public PackageInfoItems(String title, String description, String descriptionOne, String descriptionTwo, String actionText, Drawable actionIcon) {
+    public PackageInfoEntry(String title, String description, String descriptionOne, String descriptionTwo, String actionText, Drawable actionIcon) {
         this.mTitle = title;
         this.mDescription = description;
         this.mDescriptionOne = descriptionOne;
         this.mDescriptionTwo = descriptionTwo;
         this.mActionText = actionText;
         this.mActionIcon = actionIcon;
+    }
+
+    public PackageInfoEntry(String title, String description, String descriptionOne) {
+        this.mTitle = title;
+        this.mDescription = description;
+        this.mDescriptionOne = descriptionOne;
+        this.mDescriptionTwo = null;
+        this.mActionText = null;
+        this.mActionIcon = null;
     }
 
     public String getTitle() {

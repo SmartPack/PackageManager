@@ -11,6 +11,7 @@ package com.smartpack.packagemanager.activities;
 import android.app.Activity;
 import android.app.ActivityOptions;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -19,10 +20,12 @@ import android.view.View;
 
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.documentfile.provider.DocumentFile;
+import androidx.fragment.app.Fragment;
 import androidx.viewpager2.widget.ViewPager2;
 
 import com.apk.axml.APKParser;
@@ -39,7 +42,7 @@ import com.smartpack.packagemanager.fragments.CertificateFragment;
 import com.smartpack.packagemanager.fragments.ManifestFragment;
 import com.smartpack.packagemanager.fragments.PermissionsFragment;
 import com.smartpack.packagemanager.utils.FilePicker;
-import com.smartpack.packagemanager.utils.Serializables.APKPickerItems;
+import com.smartpack.packagemanager.serializables.APKPickerEntry;
 import com.smartpack.packagemanager.utils.SplitAPKInstaller;
 import com.smartpack.packagemanager.utils.ZipFileUtils;
 import com.smartpack.packagemanager.utils.tasks.SplitAPKsInstallationTasks;
@@ -101,7 +104,7 @@ public class APKPickerActivity extends BaseActivity {
     private sExecutor manageInstallation(Uri uri) {
         return new sExecutor() {
             private final Activity activity = APKPickerActivity.this;
-            private final List<APKPickerItems> mAPKs = new ArrayList<>();
+            private final List<APKPickerEntry> mAPKs = new ArrayList<>();
             private ProgressDialog mProgressDialog;
 
             @Override
@@ -121,7 +124,7 @@ public class APKPickerActivity extends BaseActivity {
                     if (files.isDirectory()) {
                         generateAPKList(files);
                     } else if (files.isFile() && files.getName().endsWith(".apk")) {
-                        mAPKs.add(new APKPickerItems(files, FilePicker.isSelectedAPK(files, activity)));
+                        mAPKs.add(new APKPickerEntry(files, FilePicker.isSelectedAPK(files, activity)));
                     }
                 }
             }
@@ -259,5 +262,21 @@ public class APKPickerActivity extends BaseActivity {
                 finish();
             }
     );
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+
+        for (int i=0; i<mTabLayout.getTabCount(); i++) {
+            Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + i);
+            if (fragment != null) {
+                if (fragment instanceof APKDetailsFragment) {
+                    ((APKDetailsFragment) fragment).handleOrientationChange(configuration);
+                } else if (fragment instanceof PermissionsFragment) {
+                    ((PermissionsFragment) fragment).handleOrientationChange(configuration);
+                }
+            }
+        }
+    }
 
 }

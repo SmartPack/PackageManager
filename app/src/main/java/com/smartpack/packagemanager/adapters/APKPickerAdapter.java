@@ -21,7 +21,7 @@ import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.APKFile;
 import com.smartpack.packagemanager.utils.AppSettings;
-import com.smartpack.packagemanager.utils.Serializables.APKPickerItems;
+import com.smartpack.packagemanager.serializables.APKPickerEntry;
 
 import java.util.List;
 
@@ -30,9 +30,9 @@ import java.util.List;
  */
 public class APKPickerAdapter extends RecyclerView.Adapter<APKPickerAdapter.ViewHolder> {
 
-    private final List<APKPickerItems> data;
+    private final List<APKPickerEntry> data;
 
-    public APKPickerAdapter(List<APKPickerItems> data) {
+    public APKPickerAdapter(List<APKPickerEntry> data) {
         this.data = data;
     }
 

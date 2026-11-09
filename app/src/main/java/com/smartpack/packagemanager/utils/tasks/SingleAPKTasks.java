@@ -15,13 +15,13 @@ import android.net.Uri;
 
 import androidx.documentfile.provider.DocumentFile;
 
-import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.activities.APKPickerActivity;
 import com.smartpack.packagemanager.dialogs.BundleInstallDialog;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
 import com.smartpack.packagemanager.dialogs.ProgressDialog;
 import com.smartpack.packagemanager.utils.FilePicker;
-import com.smartpack.packagemanager.utils.Serializables.APKPickerItems;
+import com.smartpack.packagemanager.serializables.APKPickerEntry;
 import com.smartpack.packagemanager.utils.SplitAPKInstaller;
 import com.smartpack.packagemanager.utils.ZipFileUtils;
 
@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 
+import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
 import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 
@@ -40,7 +41,7 @@ import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 public class SingleAPKTasks extends sExecutor {
 
     private final Activity mActivity;
-    private final List<APKPickerItems> mAPKs = new ArrayList<>();
+    private final List<APKPickerEntry> mAPKs = new ArrayList<>();
     private final OnInstallRequest mCallback;
     private final Uri mURIFile;
     private static File mAPKFile = null;
@@ -66,7 +67,7 @@ public class SingleAPKTasks extends sExecutor {
             if (files.isDirectory()) {
                 generateAPKList(files);
             } else if (files.isFile() && files.getName().endsWith(".apk")) {
-                mAPKs.add(new APKPickerItems(files, FilePicker.isSelectedAPK(files, mActivity)));
+                mAPKs.add(new APKPickerEntry(files, FilePicker.isSelectedAPK(files, mActivity)));
             }
         }
     }
@@ -111,13 +112,7 @@ public class SingleAPKTasks extends sExecutor {
         } else if (mFileName.endsWith(".apkm") || mFileName.endsWith(".apks") || mFileName.endsWith(".xapk")) {
             new BundleInstallDialog(mAPKs, false, mCallback, mActivity);
         } else {
-            new MaterialAlertDialogBuilder(mActivity)
-                    .setIcon(R.mipmap.ic_launcher)
-                    .setTitle(R.string.split_apk_installer)
-                    .setMessage(mActivity.getString(R.string.wrong_extension, ".apks/.apkm/.xapk"))
-                    .setCancelable(false)
-                    .setPositiveButton(R.string.cancel, (dialogInterface, i) -> {
-                    }).show();
+            new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, mActivity), mActivity.getString(R.string.wrong_extension, ".apks/.apkm/.xapk"), mActivity);
         }
     }
 

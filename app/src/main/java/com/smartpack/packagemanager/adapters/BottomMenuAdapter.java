@@ -16,7 +16,7 @@ import com.google.android.material.textview.MaterialTextView;
 import java.util.List;
 
 import com.smartpack.packagemanager.R;
-import com.smartpack.packagemanager.utils.Serializables.MenuItems;
+import com.smartpack.packagemanager.serializables.MenuEntry;
 
 import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 
@@ -26,11 +26,11 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 public class BottomMenuAdapter extends RecyclerView.Adapter<BottomMenuAdapter.ViewHolder> {
 
     private final boolean isMenu;
-    private final List<MenuItems> data;
+    private final List<MenuEntry> data;
     private final OnItemClickListener listener;
     private final String currentStatus;
 
-    public BottomMenuAdapter(List<MenuItems> items, String currentStatus, OnItemClickListener listener, boolean isMenu) {
+    public BottomMenuAdapter(List<MenuEntry> items, String currentStatus, OnItemClickListener listener, boolean isMenu) {
         this.data = items;
         this.currentStatus = currentStatus;
         this.listener = listener;
@@ -46,11 +46,11 @@ public class BottomMenuAdapter extends RecyclerView.Adapter<BottomMenuAdapter.Vi
 
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
-        MenuItems item = this.data.get(position);
+        MenuEntry item = this.data.get(position);
         holder.title.setText(item.getTile());
 
         if (this.data.get(position).getDrawable() != Integer.MIN_VALUE) {
-            holder.icon.setImageDrawable(sCommonUtils.getDrawable(this.data.get(position).getDrawable(), holder.icon.getContext()));
+            holder.icon.setImageDrawable(sCommonUtils.getDrawable(this.data.get(position).getDrawable(), holder.itemView.getContext()));
             holder.icon.setVisibility(VISIBLE);
         } else {
             holder.icon.setVisibility(GONE);

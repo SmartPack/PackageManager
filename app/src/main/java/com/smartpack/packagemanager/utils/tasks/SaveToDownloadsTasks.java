@@ -8,10 +8,11 @@
 
 package com.smartpack.packagemanager.utils.tasks;
 
+import android.annotation.SuppressLint;
 import android.content.Context;
 
 import com.smartpack.packagemanager.R;
-import com.smartpack.packagemanager.dialogs.ExportSuccessDialog;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
 import com.smartpack.packagemanager.dialogs.ProgressDialog;
 import com.smartpack.packagemanager.utils.FileUtils;
 import com.smartpack.packagemanager.utils.PackageData;
@@ -19,6 +20,7 @@ import com.smartpack.packagemanager.utils.PackageData;
 import java.io.File;
 import java.io.IOException;
 
+import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
 import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 
@@ -60,10 +62,11 @@ public class SaveToDownloadsTasks extends sExecutor {
         } catch (IOException ignored) {}
     }
 
+    @SuppressLint("StringFormatInvalid")
     @Override
     public void onPostExecute() {
         mProgressDialog.dismiss();
-        new ExportSuccessDialog("Downloads -> " + mContext.getString(R.string.app_name) + " -> " + mPackageName, mContext);
+        new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, mContext), mContext.getString(R.string.export_success_message,"Downloads -> " + mContext.getString(R.string.app_name) + " -> " + mPackageName), mContext);
     }
 
 }

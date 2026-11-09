@@ -8,11 +8,13 @@
 
 package com.smartpack.packagemanager.fragments;
 
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -40,6 +42,7 @@ public class InstalledAppsFragment extends Fragment {
 
     private ApplicationsViewModel mViewModel;
     private RecyclerViewSwipeListener mRecyclerViewSwipeListener;
+    private TabLayout mTabLayout;
 
     @Nullable
     @Override
@@ -49,15 +52,15 @@ public class InstalledAppsFragment extends Fragment {
         MaterialButton mSearch = mRootView.findViewById(R.id.search_icon);
         MaterialButton mSort = mRootView.findViewById(R.id.sort_icon);
         MaterialButton mReload = mRootView.findViewById(R.id.reload_icon);
-        TabLayout mTabLayout = mRootView.findViewById(R.id.tab_layout);
+        mTabLayout = mRootView.findViewById(R.id.tab_layout);
         ViewPager2 mViewPager = mRootView.findViewById(R.id.view_pager);
 
         mViewModel = new ViewModelProvider(requireActivity()).get(ApplicationsViewModel.class);
 
         PagerAdapter mAdapter = new PagerAdapter(requireActivity());
-        mAdapter.addFragment(ApplicationsFragment.newInstance(0), getString(R.string.show_apps_all));
-        mAdapter.addFragment(ApplicationsFragment.newInstance(1), getString(R.string.show_apps_system));
-        mAdapter.addFragment(ApplicationsFragment.newInstance(2), getString(R.string.show_apps_user));
+        mAdapter.addFragment(getAplicationsFragment(0), getString(R.string.show_apps_all));
+        mAdapter.addFragment(getAplicationsFragment(1), getString(R.string.show_apps_system));
+        mAdapter.addFragment(getAplicationsFragment(2), getString(R.string.show_apps_user));
         mViewPager.setAdapter(mAdapter);
 
         new TabLayoutMediator(mTabLayout, mViewPager,
@@ -110,8 +113,24 @@ public class InstalledAppsFragment extends Fragment {
         return mRootView;
     }
 
+    private Fragment getAplicationsFragment(int position) {
+        return ApplicationsFragment.newInstance(position);
+    }
+
     private int getTabPosition() {
         return sCommonUtils.getInt("showAppType", 2, requireActivity());
+    }
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        for (int i=0; i<mTabLayout.getTabCount(); i++) {
+            Fragment fragment = requireActivity().getSupportFragmentManager().findFragmentByTag("f" + i);
+            if (fragment != null) {
+                if (fragment instanceof ApplicationsFragment) {
+                    ((ApplicationsFragment) fragment).handleOrientationChange(configuration);
+                }
+            }
+        }
     }
 
     @Override

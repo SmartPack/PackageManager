@@ -24,9 +24,9 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.AppSettings;
-import com.smartpack.packagemanager.utils.Serializables.BatchOptionsItems;
+import com.smartpack.packagemanager.serializables.BatchOptionsEntry;
 
-import java.util.List;
+import java.util.Queue;
 
 import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 
@@ -35,9 +35,9 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
  */
 public class BatchOptionsAdapter extends RecyclerView.Adapter<BatchOptionsAdapter.ViewHolder> {
 
-    private final List<BatchOptionsItems> data;
+    private final Queue<BatchOptionsEntry> data;
 
-    public BatchOptionsAdapter(List<BatchOptionsItems> data) {
+    public BatchOptionsAdapter(Queue<BatchOptionsEntry> data) {
         this.data = data;
     }
 
@@ -51,7 +51,11 @@ public class BatchOptionsAdapter extends RecyclerView.Adapter<BatchOptionsAdapte
     @SuppressLint("StringFormatInvalid")
     @Override
     public void onBindViewHolder(@NonNull BatchOptionsAdapter.ViewHolder holder, int position) {
-        BatchOptionsItems batchOptionsItems = this.data.get(position);
+        BatchOptionsEntry batchOptionsItems = this.data.stream()
+                .skip(position)
+                .findFirst()
+                .orElse(null);
+        if (batchOptionsItems == null) return;
         holder.mAppIcon.setImageDrawable(batchOptionsItems.getIcon());
         holder.mAppID.setText(batchOptionsItems.getPackageName());
         holder.mAppName.setText(batchOptionsItems.getName());
@@ -94,7 +98,11 @@ public class BatchOptionsAdapter extends RecyclerView.Adapter<BatchOptionsAdapte
             this.mAppID = view.findViewById(R.id.description);
 
             view.setOnClickListener(v -> {
-                BatchOptionsItems items = data.get(getBindingAdapterPosition());
+                BatchOptionsEntry items = data.stream()
+                        .skip(getBindingAdapterPosition())
+                        .findFirst()
+                        .orElse(null);
+                if (items == null) return;
                 if (items.getStatus() == Integer.MIN_VALUE) {
                     items.setChecked(!items.isChecked());
                     notifyItemChanged(getBindingAdapterPosition());

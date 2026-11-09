@@ -11,6 +11,7 @@ package com.smartpack.packagemanager.fragments;
 import static com.smartpack.packagemanager.R.layout.fragment_permissions;
 
 import android.annotation.SuppressLint;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -19,18 +20,20 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.apk.axml.APKParser;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.PermissionsAdapter;
+import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.PackageDetails;
-import com.smartpack.packagemanager.utils.Serializables.PermissionsItems;
+import com.smartpack.packagemanager.serializables.PermissionsEntry;
 import com.smartpack.packagemanager.utils.Utils;
 
 import java.util.List;
@@ -46,6 +49,7 @@ public class PermissionsFragment extends Fragment {
 
     private boolean mAPKPicked;
     private PermissionsAdapter mRecycleViewAdapter;
+    private RecyclerView mRecyclerView;
     private String mPackageName, mSearchTxt = null;
     private static final APKParser mAPKParser = new APKParser();
 
@@ -79,9 +83,9 @@ public class PermissionsFragment extends Fragment {
         View mRootView = inflater.inflate(fragment_permissions, container, false);
 
         MaterialAutoCompleteTextView mSearchWord = mRootView.findViewById(R.id.search_word);
-        RecyclerView mRecyclerView = mRootView.findViewById(R.id.recycler_view);
+        mRecyclerView = mRootView.findViewById(R.id.recycler_view);
 
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
         mRecyclerView.addItemDecoration(new DividerItemDecoration(requireActivity(), DividerItemDecoration.VERTICAL));
         mRecycleViewAdapter = new PermissionsAdapter(new CopyOnWriteArrayList<>(), mPackageName, mAPKPicked);
         mRecyclerView.setAdapter(mRecycleViewAdapter);
@@ -127,16 +131,21 @@ public class PermissionsFragment extends Fragment {
         return mRootView;
     }
 
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
+    }
+
     private void loadUI(String searchTxt) {
         new sExecutor() {
-            private List<PermissionsItems> data;
+            private List<PermissionsEntry> data;
             @Override
             public void onPreExecute() {
             }
 
-            private List<PermissionsItems> getData() {
-                List<PermissionsItems> perms = new CopyOnWriteArrayList<>();
-                for (PermissionsItems permissions : PackageDetails.getPermissions(mPackageName, requireActivity())) {
+            private List<PermissionsEntry> getData() {
+                List<PermissionsEntry> perms = new CopyOnWriteArrayList<>();
+                for (PermissionsEntry permissions : PackageDetails.getPermissions(mPackageName, requireActivity())) {
                     if (searchTxt == null || permissions.getTitle().toLowerCase().contains(searchTxt.toLowerCase())) {
                         perms.add(permissions);
                     }
@@ -144,12 +153,12 @@ public class PermissionsFragment extends Fragment {
                 return perms;
             }
 
-            private List<PermissionsItems> getPermissions() {
-                List<PermissionsItems> perms = new CopyOnWriteArrayList<>();
+            private List<PermissionsEntry> getPermissions() {
+                List<PermissionsEntry> perms = new CopyOnWriteArrayList<>();
                 try {
                     for (String permissions : mAPKParser.getPermissions()) {
                         if (searchTxt == null || permissions.toLowerCase().contains(searchTxt.toLowerCase())) {
-                            perms.add(new PermissionsItems(false, permissions, sPermissionUtils.getDescription(permissions
+                            perms.add(new PermissionsEntry(false, permissions, sPermissionUtils.getDescription(permissions
                                     .replace("android.permission.", ""), requireActivity())));
                         }
                     }

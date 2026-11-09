@@ -8,7 +8,7 @@
 
 package com.smartpack.packagemanager.utils;
 
-import com.smartpack.packagemanager.utils.Serializables.PermissionsItems;
+import com.smartpack.packagemanager.serializables.PermissionsEntry;
 
 import java.util.ArrayList;
 
@@ -18,8 +18,8 @@ import java.util.ArrayList;
  */
 public class AppOps {
 
-    public static ArrayList<PermissionsItems> getOps(String packageName) {
-        ArrayList<PermissionsItems> mData = new ArrayList<>();
+    public static ArrayList<PermissionsEntry> getOps(String packageName) {
+        ArrayList<PermissionsEntry> mData = new ArrayList<>();
         String[] appOpsList;
         if (new RootShell().rootAccess()) {
             appOpsList = new RootShell().runAndGetOutput("cmd appops get " + packageName)
@@ -38,7 +38,7 @@ public class AppOps {
                  * Also, "Uid mode" needs more work (and likely never work)
                  */
                 if (line.contains("time=") && !line.equals("No operations.") && !name.equals("Uid mode")) {
-                    mData.add(new PermissionsItems(line.contains("allow"), name, status));
+                    mData.add(new PermissionsEntry(line.contains("allow"), name, status));
                 }
             }
         }

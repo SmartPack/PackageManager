@@ -16,6 +16,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
+import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.os.Bundle;
 import android.view.Menu;
@@ -23,10 +24,10 @@ import android.widget.PopupMenu;
 import android.widget.ProgressBar;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.AppCompatImageView;
 import androidx.recyclerview.widget.GridLayoutManager;
-import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
@@ -34,6 +35,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.PackageExploreAdapter;
+import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.FilePicker;
 import com.smartpack.packagemanager.utils.PackageExplorer;
 
@@ -77,8 +79,19 @@ public class PackageExploreActivity extends BaseActivity {
 
         mPackageName = getIntent().getStringExtra(PACKAGE_INTENT);
 
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(this));
+        GridLayoutManager layoutManager = new GridLayoutManager(this, AppSettings.getSpanCount(getResources().getConfiguration()));
+        layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                int currentSpanCount = layoutManager.getSpanCount();
+                int requestedSpan = position == 0 ? currentSpanCount : 1;
+                return Math.min(requestedSpan, currentSpanCount);
+            }
+        });
+
+        mRecyclerView.setLayoutManager(layoutManager);
         mRecyclerView.setHasFixedSize(true);
+
         mRecycleViewAdapter = new PackageExploreAdapter(new CopyOnWriteArrayList<>(), mPackageName, clickListener(), this);
         mRecyclerView.setAdapter(mRecycleViewAdapter);
 
@@ -90,8 +103,6 @@ public class PackageExploreActivity extends BaseActivity {
             sFileUtils.delete(new File(getCacheDir().getPath(), "apk"));
             finish();
         });
-
-        mRecyclerView.setLayoutManager(new GridLayoutManager(this, PackageExplorer.getSpanCount(this)));
 
         reload(mRootPath, this);
 
@@ -208,6 +219,13 @@ public class PackageExploreActivity extends BaseActivity {
         } else {
             reload(Objects.requireNonNull(new File(mRootPath).getParentFile()).getPath(), this);
         }
+    }
+
+    @Override
+    public void onConfigurationChanged(@NonNull Configuration configuration) {
+        super.onConfigurationChanged(configuration);
+
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
     }
 
 }

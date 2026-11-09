@@ -20,7 +20,7 @@ import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.AppSettings;
-import com.smartpack.packagemanager.utils.Serializables.PermissionsItems;
+import com.smartpack.packagemanager.serializables.PermissionsEntry;
 import com.smartpack.packagemanager.utils.RootShell;
 import com.smartpack.packagemanager.utils.ShizukuShell;
 
@@ -35,12 +35,12 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 public class PermissionsAdapter extends RecyclerView.Adapter<PermissionsAdapter.ViewHolder> {
 
     private final boolean apkPicked;
-    private final List<PermissionsItems> data;
+    private final List<PermissionsEntry> data;
     private final String packageName;
     private static final RootShell mRootShell = new RootShell();
     private static final ShizukuShell mShizukuShell = new ShizukuShell();
 
-    public PermissionsAdapter(List<PermissionsItems> data, String packageName, boolean apkPicked) {
+    public PermissionsAdapter(List<PermissionsEntry> data, String packageName, boolean apkPicked) {
         this.data = data;
         this.packageName = packageName;
         this.apkPicked = apkPicked;
@@ -59,7 +59,7 @@ public class PermissionsAdapter extends RecyclerView.Adapter<PermissionsAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull PermissionsAdapter.ViewHolder holder, int position) {
-        PermissionsItems permissionsItems = this.data.get(position);
+        PermissionsEntry permissionsItems = this.data.get(position);
         holder.mTitle.setText(permissionsItems.getTitle().replace("android.permission.",""));
         holder.mDescription.setText(permissionsItems.getDescription());
         holder.mGranted.setChecked(permissionsItems.isGranted());
@@ -87,7 +87,7 @@ public class PermissionsAdapter extends RecyclerView.Adapter<PermissionsAdapter.
         return this.data.size();
     }
 
-    public void updateData(@NonNull List<PermissionsItems> newData) {
+    public void updateData(@NonNull List<PermissionsEntry> newData) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
             public int getOldListSize() {
@@ -101,15 +101,15 @@ public class PermissionsAdapter extends RecyclerView.Adapter<PermissionsAdapter.
 
             @Override
             public boolean areItemsTheSame(int oldItemPosition, int newItemPosition) {
-                PermissionsItems oldItem = data.get(oldItemPosition);
-                PermissionsItems newItem = newData.get(newItemPosition);
+                PermissionsEntry oldItem = data.get(oldItemPosition);
+                PermissionsEntry newItem = newData.get(newItemPosition);
                 return Objects.equals(oldItem.getTitle(), newItem.getTitle());
             }
 
             @Override
             public boolean areContentsTheSame(int oldItemPosition, int newItemPosition) {
-                PermissionsItems oldItem = data.get(oldItemPosition);
-                PermissionsItems newItem = newData.get(newItemPosition);
+                PermissionsEntry oldItem = data.get(oldItemPosition);
+                PermissionsEntry newItem = newData.get(newItemPosition);
 
                 return oldItem == newItem;
             }

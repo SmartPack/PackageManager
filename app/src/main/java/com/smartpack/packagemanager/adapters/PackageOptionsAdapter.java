@@ -18,7 +18,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.google.android.material.button.MaterialButton;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.AppSettings;
-import com.smartpack.packagemanager.utils.Serializables.PackageOptionsItems;
+import com.smartpack.packagemanager.serializables.PackageOptionsEntry;
 
 import java.util.List;
 
@@ -27,10 +27,10 @@ import java.util.List;
  */
 public class PackageOptionsAdapter extends RecyclerView.Adapter<PackageOptionsAdapter.ViewHolder> {
 
-    private final List<PackageOptionsItems> data;
+    private final List<PackageOptionsEntry> data;
     private final OnItemClickListener clickListener;
 
-    public PackageOptionsAdapter(List<PackageOptionsItems> data, OnItemClickListener clickListener) {
+    public PackageOptionsAdapter(List<PackageOptionsEntry> data, OnItemClickListener clickListener) {
         this.data = data;
         this.clickListener = clickListener;
     }

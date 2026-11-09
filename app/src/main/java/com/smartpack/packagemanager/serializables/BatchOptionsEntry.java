@@ -6,7 +6,7 @@
  *
  */
 
-package com.smartpack.packagemanager.utils.Serializables;
+package com.smartpack.packagemanager.serializables;
 
 import android.graphics.drawable.Drawable;
 
@@ -15,7 +15,7 @@ import java.io.Serializable;
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on August 13, 2025
  */
-public class BatchOptionsItems implements Serializable {
+public class BatchOptionsEntry implements Serializable {
 
     private boolean mChecked;
     private final CharSequence mName;
@@ -23,7 +23,7 @@ public class BatchOptionsItems implements Serializable {
     private final int mStatus;
     private final String mPackageName;
 
-    public BatchOptionsItems(CharSequence name, String packageName, Drawable icon, boolean checked, int status) {
+    public BatchOptionsEntry(CharSequence name, String packageName, Drawable icon, boolean checked, int status) {
         this.mName = name;
         this.mPackageName = packageName;
         this.mIcon = icon;

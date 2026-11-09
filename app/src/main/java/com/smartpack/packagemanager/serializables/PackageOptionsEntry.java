@@ -6,7 +6,7 @@
  *
  */
 
-package com.smartpack.packagemanager.utils.Serializables;
+package com.smartpack.packagemanager.serializables;
 
 import android.graphics.drawable.Drawable;
 
@@ -15,13 +15,13 @@ import java.io.Serializable;
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on March 31, 2023
  */
-public class PackageOptionsItems implements Serializable {
+public class PackageOptionsEntry implements Serializable {
 
     private final Drawable mIcon;
     private final int mPosition;
     private final String mText;
 
-    public PackageOptionsItems(Drawable icon, String text, int position) {
+    public PackageOptionsEntry(Drawable icon, String text, int position) {
         this.mIcon = icon;
         this.mText = text;
         this.mPosition = position;

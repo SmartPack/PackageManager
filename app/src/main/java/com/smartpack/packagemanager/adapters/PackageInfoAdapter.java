@@ -19,7 +19,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.AppSettings;
-import com.smartpack.packagemanager.utils.Serializables.PackageInfoItems;
+import com.smartpack.packagemanager.serializables.PackageInfoEntry;
 
 import java.util.List;
 
@@ -28,10 +28,10 @@ import java.util.List;
  */
 public class PackageInfoAdapter extends RecyclerView.Adapter<PackageInfoAdapter.ViewHolder> {
 
-    private final List<PackageInfoItems> data;
+    private final List<PackageInfoEntry> data;
     private final OnItemClickListener clickListener;
 
-    public PackageInfoAdapter(List<PackageInfoItems> data, OnItemClickListener clickListener) {
+    public PackageInfoAdapter(List<PackageInfoEntry> data, OnItemClickListener clickListener) {
         this.data = data;
         this.clickListener = clickListener;
     }
@@ -45,7 +45,7 @@ public class PackageInfoAdapter extends RecyclerView.Adapter<PackageInfoAdapter.
 
     @Override
     public void onBindViewHolder(@NonNull PackageInfoAdapter.ViewHolder holder, int position) {
-        PackageInfoItems packageInfoItems = this.data.get(position);
+        PackageInfoEntry packageInfoItems = this.data.get(position);
         holder.mTitle.setText(packageInfoItems.getTitle());
 
         if (packageInfoItems.getDescription() != null) {

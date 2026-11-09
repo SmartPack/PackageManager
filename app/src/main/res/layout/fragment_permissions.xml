@@ -25,5 +25,9 @@
             android:padding="10sp" />
     </com.google.android.material.card.MaterialCardView>
 
-    <include layout="@layout/layout_recyclerview" />
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/recycler_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false" />
 </androidx.appcompat.widget.LinearLayoutCompat>

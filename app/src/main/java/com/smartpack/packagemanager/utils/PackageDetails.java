@@ -19,8 +19,8 @@ import android.graphics.drawable.Drawable;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.dialogs.ADBUninstallDialog;
 import com.smartpack.packagemanager.dialogs.UninstallerDialog;
-import com.smartpack.packagemanager.utils.Serializables.ActivityItems;
-import com.smartpack.packagemanager.utils.Serializables.PermissionsItems;
+import com.smartpack.packagemanager.serializables.ActivityEntry;
+import com.smartpack.packagemanager.serializables.PermissionsEntry;
 import com.smartpack.packagemanager.utils.tasks.ExportAPKTasks;
 import com.smartpack.packagemanager.utils.tasks.ExportBundleTasks;
 import com.smartpack.packagemanager.utils.tasks.UninstallSystemAppsTasks;
@@ -59,7 +59,7 @@ public class PackageDetails {
             new UninstallerDialog(appIcon, appName, packageName, activity.getString(R.string.uninstall_title, appName), activity) {
                 @Override
                 public void onUninstall() {
-                    new UninstallSystemAppsTasks(packageName, appName, activity).execute();
+                    new UninstallSystemAppsTasks(packageName, appName, appIcon, activity).execute();
                 }
             };
         } else {
@@ -72,12 +72,12 @@ public class PackageDetails {
         }
     }
 
-    public static List<PermissionsItems> getPermissions(String packageName, Context context) {
-        List<PermissionsItems> perms = new ArrayList<>();
+    public static List<PermissionsEntry> getPermissions(String packageName, Context context) {
+        List<PermissionsEntry> perms = new ArrayList<>();
         try {
             for (int i = 0; i < Objects.requireNonNull(Objects.requireNonNull(PackageData.getPackageInfo(packageName, context)).requestedPermissions).length; i++) {
                 PackageInfo perm = Objects.requireNonNull(PackageData.getPackageInfo(packageName, context));
-                perms.add(new PermissionsItems((Objects.requireNonNull(perm.requestedPermissionsFlags)[i] & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0,
+                perms.add(new PermissionsEntry((Objects.requireNonNull(perm.requestedPermissionsFlags)[i] & PackageInfo.REQUESTED_PERMISSION_GRANTED) != 0,
                         Objects.requireNonNull(perm.requestedPermissions)[i], sPermissionUtils.getDescription(perm.requestedPermissions[i]
                         .replace("android.permission.",""), context)));
             }
@@ -86,15 +86,15 @@ public class PackageDetails {
         return perms;
     }
 
-    public static List<ActivityItems> getActivities(String packageName, Context context) {
-        List<ActivityItems> activities = new ArrayList<>();
+    public static List<ActivityEntry> getActivities(String packageName, Context context) {
+        List<ActivityEntry> activities = new ArrayList<>();
 
         try {
             ActivityInfo[] list = context.getPackageManager()
                     .getPackageInfo(packageName, PackageManager.GET_ACTIVITIES).activities;
             if (list != null) {
                 for (ActivityInfo info : list) {
-                    activities.add(new ActivityItems(info.name, info.labelRes == 0 ? getAdjustedLabel(info.name) : info.loadLabel(context.getPackageManager()), info.loadIcon(context.getPackageManager()), info.exported));
+                    activities.add(new ActivityEntry(info.name, info.labelRes == 0 ? getAdjustedLabel(info.name) : info.loadLabel(context.getPackageManager()), info.loadIcon(context.getPackageManager()), info.exported));
                 }
             }
         } catch (PackageManager.NameNotFoundException | NullPointerException ignored) {
@@ -138,14 +138,14 @@ public class PackageDetails {
             obj.put("Last updated", sPackageUtils.getUpdatedDate(packageName, context));
             JSONObject permissions = new JSONObject();
             JSONArray granted = new JSONArray();
-            for (PermissionsItems grantedPermissions : PackageDetails.getPermissions(packageName, context)) {
+            for (PermissionsEntry grantedPermissions : PackageDetails.getPermissions(packageName, context)) {
                 if (grantedPermissions.isGranted()) {
                     granted.put(grantedPermissions.getTitle());
                 }
             }
             permissions.put("Granted", granted);
             JSONArray denied = new JSONArray();
-            for (PermissionsItems grantedPermissions : PackageDetails.getPermissions(packageName, context)) {
+            for (PermissionsEntry grantedPermissions : PackageDetails.getPermissions(packageName, context)) {
                 if (!grantedPermissions.isGranted()) {
                     granted.put(grantedPermissions.getTitle());
                 }

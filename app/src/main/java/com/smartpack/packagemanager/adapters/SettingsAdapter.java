@@ -15,12 +15,13 @@ import android.view.ViewGroup;
 
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageButton;
+import androidx.appcompat.widget.LinearLayoutCompat;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.AppSettings;
-import com.smartpack.packagemanager.utils.Serializables.SettingsItems;
+import com.smartpack.packagemanager.serializables.SettingsEntry;
 import com.smartpack.packagemanager.utils.Utils;
 
 import java.util.List;
@@ -30,11 +31,11 @@ import java.util.List;
  */
 public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHolder> {
 
-    private final List<SettingsItems> data;
+    private final List<SettingsEntry> data;
 
     private final OnItemClickListener clickListener;
 
-    public SettingsAdapter(List<SettingsItems> data, OnItemClickListener clickListener) {
+    public SettingsAdapter(List<SettingsEntry> data, OnItemClickListener clickListener) {
         this.data = data;
         this.clickListener = clickListener;
     }
@@ -48,13 +49,13 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHo
 
     @Override
     public void onBindViewHolder(@NonNull SettingsAdapter.ViewHolder holder, int position) {
-        SettingsItems items = this.data.get(position);
+        SettingsEntry items = this.data.get(position);
 
         if (items.getTitle() != null) {
-            holder.mTitle.setTextColor(Utils.getColor(R.attr.colorPrimary, holder.mTitle.getContext()));
+            holder.mTitle.setTextColor(Utils.getColor(R.attr.colorPrimary, holder.itemView.getContext()));
             holder.mTitle.setText(items.getTitle());
         } else {
-            holder.mTitle.setTextColor(Utils.getColor(R.attr.editTextColor, holder.mTitle.getContext()));
+            holder.mTitle.setTextColor(Utils.getColor(R.attr.editTextColor, holder.itemView.getContext()));
         }
 
         if (items.isSectionHeading()) {
@@ -75,6 +76,14 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHo
             holder.mIcon.setVisibility(View.VISIBLE);
         } else {
             holder.mIcon.setVisibility(View.GONE);
+        }
+
+        if (items.isSectionHeading()) {
+            holder.mTitle.setLayoutParams(new LinearLayoutCompat.LayoutParams(LinearLayoutCompat.LayoutParams.MATCH_PARENT,
+                    ViewGroup.LayoutParams.WRAP_CONTENT));
+            holder.mTitle.setTextAlignment(View.TEXT_ALIGNMENT_CENTER);
+        } else {
+            holder.mTitle.setTextAlignment(View.TEXT_ALIGNMENT_TEXT_START);
         }
 
         AppSettings.setSlideInAnimation(holder.mTitle, position);
@@ -99,13 +108,13 @@ public class SettingsAdapter extends RecyclerView.Adapter<SettingsAdapter.ViewHo
 
         @Override
         public void onClick(View view) {
-            SettingsItems items = data.get(getBindingAdapterPosition());
+            SettingsEntry items = data.get(getBindingAdapterPosition());
             clickListener.onItemClick(items, getBindingAdapterPosition());
         }
     }
 
     public interface OnItemClickListener {
-        void onItemClick(SettingsItems items, int position);
+        void onItemClick(SettingsEntry items, int position);
     }
 
 }

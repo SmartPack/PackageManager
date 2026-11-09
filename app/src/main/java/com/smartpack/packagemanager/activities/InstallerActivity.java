@@ -29,7 +29,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.PackageData;
-import com.smartpack.packagemanager.utils.Serializables.PackageItems;
+import com.smartpack.packagemanager.serializables.PackageEntry;
 
 import java.util.ArrayList;
 import java.util.Objects;
@@ -196,12 +196,11 @@ public class InstallerActivity extends BaseActivity {
         try {
             Intent result = new Intent();
             if (getInstallationStatus().equals(getString(R.string.installation_status_success)) && !mUpdating) {
-                PackageData.getRawData().add(new PackageItems(
+                PackageData.getRawData().add(new PackageEntry(
                         mPackageName,
                         sPackageUtils.getAppName(mPackageName, InstallerActivity.this).toString(),
                         sPackageUtils.getSourceDir(mPackageName, InstallerActivity.this),
-                        false,
-                        InstallerActivity.this)
+                        false)
                 );
                 result.putExtra("INSTALL_STATUS_UPDATE", false);
             } else {

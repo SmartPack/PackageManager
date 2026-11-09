@@ -6,7 +6,7 @@
  *
  */
 
-package com.smartpack.packagemanager.utils.Serializables;
+package com.smartpack.packagemanager.serializables;
 
 import java.io.File;
 import java.io.Serializable;
@@ -14,12 +14,12 @@ import java.io.Serializable;
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on September 09, 2025
  */
-public class APKPickerItems implements Serializable {
+public class APKPickerEntry implements Serializable {
 
     private boolean selected;
     private final File apkFile;
 
-    public APKPickerItems(File apkFile, boolean selected) {
+    public APKPickerEntry(File apkFile, boolean selected) {
         this.apkFile = apkFile;
         this.selected = selected;
     }

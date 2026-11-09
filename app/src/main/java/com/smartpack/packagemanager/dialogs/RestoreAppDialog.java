@@ -10,6 +10,7 @@ package com.smartpack.packagemanager.dialogs;
 
 import android.annotation.SuppressLint;
 import android.content.Context;
+import android.content.DialogInterface;
 import android.graphics.drawable.Drawable;
 import android.view.View;
 
@@ -51,6 +52,7 @@ public abstract class RestoreAppDialog extends MaterialAlertDialogBuilder {
             alertDialog.dismiss();
         });
 
+        setOnDismissListener(DialogInterface::dismiss);
         alertDialog = create();
         alertDialog.show();
     }

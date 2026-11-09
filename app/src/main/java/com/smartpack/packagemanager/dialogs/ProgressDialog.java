@@ -9,6 +9,7 @@
 package com.smartpack.packagemanager.dialogs;
 
 import android.content.Context;
+import android.content.DialogInterface;
 import android.graphics.drawable.Drawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -33,6 +34,7 @@ public class ProgressDialog {
         View progressLayout = layoutInflater.inflate(R.layout.layout_progress_view, null);
         mProgressBar = progressLayout.findViewById(R.id.progress);
         mDialogBuilder = new MaterialAlertDialogBuilder(context)
+                .setOnDismissListener(DialogInterface::dismiss)
                 .setView(progressLayout)
                 .setCancelable(false);
     }

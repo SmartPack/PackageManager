@@ -17,7 +17,7 @@ import android.os.Environment;
 import android.widget.ProgressBar;
 
 import com.smartpack.packagemanager.R;
-import com.smartpack.packagemanager.utils.Serializables.PackageItems;
+import com.smartpack.packagemanager.serializables.PackageEntry;
 
 import java.io.File;
 import java.util.Collections;
@@ -34,7 +34,7 @@ import in.sunilpaulmathew.sCommon.PackageUtils.sPackageUtils;
  */
 public class PackageData {
 
-    private static List<PackageItems> mRawData = null,  mRemovedData = null;
+    private static List<PackageEntry> mRawData = null,  mRemovedData = null;
 
     public static boolean isTextMatched(String text, String searchText) {
         for (int a = 0; a < text.length() - searchText.length() + 1; a++) {
@@ -63,11 +63,11 @@ public class PackageData {
 
     }
 
-    public static List<PackageItems> getData(String searchTxt, int tabPosition, Context context) {
-        List<PackageItems> mData = new CopyOnWriteArrayList<>();
+    public static List<PackageEntry> getData(String searchTxt, int tabPosition, Context context) {
+        List<PackageEntry> mData = new CopyOnWriteArrayList<>();
         if (getRawData() != null) {
             boolean mAppType;
-            for (PackageItems item : getRawData()) {
+            for (PackageEntry item : getRawData()) {
                 if (tabPosition == 1) {
                     mAppType = (sPackageUtils.isSystemApp(item.getPackageName(), context));
                 } else if (tabPosition == 2) {
@@ -85,11 +85,11 @@ public class PackageData {
                     }
                 }
                 if (PackageData.getSortingType(context) == 4) {
-                    mData.sort(Comparator.comparingLong(PackageItems::getAPKSize));
+                    mData.sort(Comparator.comparingLong(PackageEntry::getAPKSize));
                 } else if (PackageData.getSortingType(context) == 3) {
-                    mData.sort(Comparator.comparingLong(PackageItems::getUpdatedTime));
+                    mData.sort(Comparator.comparingLong(PackageEntry::getUpdatedTime));
                 } else if (PackageData.getSortingType(context) == 2) {
-                    mData.sort(Comparator.comparingLong(PackageItems::getInstalledTime));
+                    mData.sort(Comparator.comparingLong(PackageEntry::getInstalledTime));
                 } else if (PackageData.getSortingType(context) == 1) {
                     mData.sort((lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(lhs.getPackageName(), rhs.getPackageName()));
                 } else {
@@ -136,11 +136,11 @@ public class PackageData {
         return size;
     }
 
-    public static List<PackageItems> getRawData() {
+    public static List<PackageEntry> getRawData() {
         return mRawData;
     }
 
-    public static List<PackageItems> getRemovedPackagesData() {
+    public static List<PackageEntry> getRemovedPackagesData() {
         return mRemovedData;
     }
 
@@ -156,32 +156,32 @@ public class PackageData {
             progressBar.setMax(packages.size());
         }
         for (ApplicationInfo packageInfo: packages) {
-            boolean disabled = !packageInfo.enabled;
-            boolean removed = (packageInfo.flags & ApplicationInfo.FLAG_INSTALLED) == 0;
-            String appName = pm.getApplicationLabel(packageInfo).toString();
-            String apkPath = packageInfo.sourceDir;
-            if (removed) {
-                mRemovedData.add(new PackageItems(
-                        packageInfo.packageName,
-                        appName,
-                        apkPath,
-                        true,
-                        context)
-                );
-            } else {
-                mRawData.add(new PackageItems(
-                        packageInfo.packageName,
-                        appName + (disabled ? " (Disabled)" : ""),
-                        apkPath,
-                        false,
-                        context)
-                );
-            }
-            if (progressBar != null) {
-                if (progressBar.getProgress() < packages.size()) {
-                    progressBar.setProgress(progressBar.getProgress() + 1);
+            if (packageInfo != null) {
+                boolean disabled = !packageInfo.enabled;
+                boolean removed = (packageInfo.flags & ApplicationInfo.FLAG_INSTALLED) == 0;
+                String appName = pm.getApplicationLabel(packageInfo).toString();
+                String apkPath = packageInfo.sourceDir;
+                if (removed) {
+                    mRemovedData.add(new PackageEntry(
+                            packageInfo.packageName,
+                            appName,
+                            apkPath,
+                            true)
+                    );
                 } else {
-                    progressBar.setProgress(0);
+                    mRawData.add(new PackageEntry(
+                            packageInfo.packageName,
+                            appName + (disabled ? " (Disabled)" : ""),
+                            apkPath,
+                            false)
+                    );
+                }
+                if (progressBar != null) {
+                    if (progressBar.getProgress() < packages.size()) {
+                        progressBar.setProgress(progressBar.getProgress() + 1);
+                    } else {
+                        progressBar.setProgress(0);
+                    }
                 }
             }
         }

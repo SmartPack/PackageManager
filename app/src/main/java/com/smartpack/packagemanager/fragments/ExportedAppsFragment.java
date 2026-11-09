@@ -8,6 +8,7 @@
 
 package com.smartpack.packagemanager.fragments;
 
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -15,6 +16,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.PopupMenu;
 
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -39,6 +41,7 @@ public class ExportedAppsFragment extends Fragment {
 
     private ApplicationsViewModel mViewModel;
     private RecyclerViewSwipeListener mRecyclerViewSwipeListener;
+    private TabLayout mTabLayout;
 
     @Nullable
     @Override
@@ -48,7 +51,7 @@ public class ExportedAppsFragment extends Fragment {
         MaterialButton mSearch = mRootView.findViewById(R.id.search_icon);
         MaterialButton mSort = mRootView.findViewById(R.id.sort_icon);
         ViewPager2 mViewPager = mRootView.findViewById(R.id.view_pager);
-        TabLayout mTabLayout = mRootView.findViewById(R.id.tab_layout);
+        mTabLayout = mRootView.findViewById(R.id.tab_layout);
 
         mViewModel = new ViewModelProvider(requireActivity()).get(ApplicationsViewModel.class);
 
@@ -109,6 +112,18 @@ public class ExportedAppsFragment extends Fragment {
 
     private int getTabPosition() {
         return sCommonUtils.getInt("exportedTypes", 0, requireActivity());
+    }
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        for (int i=0; i<mTabLayout.getTabCount(); i++) {
+            Fragment fragment = requireActivity().getSupportFragmentManager().findFragmentByTag("f" + i);
+            if (fragment != null) {
+                if (fragment instanceof ApksFragment) {
+                    ((ApksFragment) fragment).handleOrientationChange(configuration);
+                }
+            }
+        }
     }
 
     @Override

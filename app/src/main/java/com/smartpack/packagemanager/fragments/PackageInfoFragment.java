@@ -12,6 +12,7 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
+import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
@@ -24,8 +25,10 @@ import android.view.ViewGroup;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -36,11 +39,13 @@ import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.PackageInfoAdapter;
 import com.smartpack.packagemanager.adapters.PackageOptionsAdapter;
 import com.smartpack.packagemanager.dialogs.BottomMenuDialog;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
+import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.PackageData;
 import com.smartpack.packagemanager.utils.PackageDetails;
-import com.smartpack.packagemanager.utils.Serializables.MenuItems;
-import com.smartpack.packagemanager.utils.Serializables.PackageInfoItems;
-import com.smartpack.packagemanager.utils.Serializables.PackageOptionsItems;
+import com.smartpack.packagemanager.serializables.MenuEntry;
+import com.smartpack.packagemanager.serializables.PackageInfoEntry;
+import com.smartpack.packagemanager.serializables.PackageOptionsEntry;
 import com.smartpack.packagemanager.utils.RootShell;
 import com.smartpack.packagemanager.utils.ShizukuShell;
 import com.smartpack.packagemanager.utils.SplitAPKInstaller;
@@ -63,19 +68,21 @@ import in.sunilpaulmathew.sCommon.PermissionUtils.sPermissionUtils;
  */
 public class PackageInfoFragment extends Fragment {
 
-    private boolean mLaunchIntent = false, mRootOrShizuku = false, mSystemApp = false;
+    private boolean mLaunchIntent = false, mRootOrShizuku = false, mSystemApp = false, mUpdatedSystemApp = false;
+    private RecyclerView mPackageInfo;
     private String mAppName, mPackageName;
 
     public PackageInfoFragment() {
     }
 
-    public static PackageInfoFragment newInstance(String appName, String packageName, boolean systemApp, boolean launchIntent) {
+    public static PackageInfoFragment newInstance(String appName, String packageName, boolean systemApp, boolean updatedSystemApp, boolean launchIntent) {
         PackageInfoFragment fragment = new PackageInfoFragment();
 
         Bundle args = new Bundle();
         args.putString("appNameIntent", appName);
         args.putString("packageNameIntent", packageName);
         args.putBoolean("isSystemApp", systemApp);
+        args.putBoolean("isUpdatedSystemApp", updatedSystemApp);
         args.putBoolean("launchIntent", launchIntent);
         fragment.setArguments(args);
         return fragment;
@@ -89,7 +96,9 @@ public class PackageInfoFragment extends Fragment {
             mAppName = getArguments().getString("appNameIntent");
             mPackageName = getArguments().getString("packageNameIntent");
             mSystemApp = getArguments().getBoolean("isSystemApp");
+            mUpdatedSystemApp = getArguments().getBoolean("isUpdatedSystemApp");
             mLaunchIntent = getArguments().getBoolean("launchIntent");
+            mRootOrShizuku = new RootShell().rootAccess() || new ShizukuShell().isReady();
         }
     }
 
@@ -100,16 +109,27 @@ public class PackageInfoFragment extends Fragment {
         View mRootView = inflater.inflate(R.layout.fragment_packageinfo, container, false);
 
         RecyclerView mPackageOptions = mRootView.findViewById(R.id.package_options);
-        RecyclerView mPackageInfo = mRootView.findViewById(R.id.recycler_view);
+        mPackageInfo = mRootView.findViewById(R.id.recycler_view);
+
+        List<PackageInfoEntry> packageInfo = getPackageInfoData();
 
         PackageOptionsAdapter mPackageOptionsAdapter;
         PackageInfoAdapter mPackageInfoAdapter;
         mPackageOptions.setLayoutManager(new LinearLayoutManager(requireActivity(), LinearLayoutManager.HORIZONTAL, false));
-        mPackageInfo.setLayoutManager(new LinearLayoutManager(requireActivity()));
+
+        GridLayoutManager layoutManager = new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration()));
+        layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
+            @Override
+            public int getSpanSize(int position) {
+                int currentSpanCount = layoutManager.getSpanCount();
+                int requestedSpan = (Objects.equals(packageInfo.get(position).getTitle(), getString(R.string.certificate))) ? currentSpanCount : 1;
+                return Math.min(requestedSpan, currentSpanCount);
+            }
+        });
+
+        mPackageInfo.setLayoutManager(layoutManager);
 
         Drawable appIcon = sPackageUtils.getAppIcon(mPackageName, requireActivity());
-
-        mRootOrShizuku = new RootShell().rootAccess() || new ShizukuShell().isReady();
 
         mPackageOptionsAdapter = new PackageOptionsAdapter(getPackageOptionsData(), (position, v) -> {
             switch (getPackageOptionsData().get(position).getPosition()) {
@@ -144,13 +164,15 @@ public class PackageInfoFragment extends Fragment {
                 case 3:
                     if (mPackageName.equals(BuildConfig.APPLICATION_ID)) {
                         sCommonUtils.toast(getString(R.string.uninstall_nope), requireActivity()).show();
-                    } else if (!mSystemApp) {
-                        Intent intent = new Intent();
-                        intent.putExtra("packageName", mPackageName);
-                        requireActivity().setResult(Activity.RESULT_OK, intent);
-                        requireActivity().finish();
                     } else {
-                        PackageDetails.uninstallSystemApp(mPackageName, mAppName, appIcon, requireActivity());
+                        if (mSystemApp || mUpdatedSystemApp) {
+                            PackageDetails.uninstallSystemApp(mPackageName, mAppName, appIcon, requireActivity());
+                        } else {
+                            Intent intent = new Intent();
+                            intent.putExtra("packageName", mPackageName);
+                            requireActivity().setResult(Activity.RESULT_OK, intent);
+                            requireActivity().finish();
+                        }
                     }
                     break;
                 default:
@@ -164,12 +186,12 @@ public class PackageInfoFragment extends Fragment {
             }
         });
 
-        mPackageInfoAdapter = new PackageInfoAdapter(getPackageInfoData(), (position, v) -> {
+        mPackageInfoAdapter = new PackageInfoAdapter(packageInfo, (position, v) -> {
             if (position == 0) {
-                List<MenuItems> menuItems = new ArrayList<>();
-                menuItems.add(new MenuItems(v.getContext().getString(R.string.search_market_message, v.getContext().getString(R.string.playstore)), R.drawable.ic_playstore, 0));
-                menuItems.add(new MenuItems(v.getContext().getString(R.string.search_market_message, v.getContext().getString(R.string.fdroid)), R.drawable.ic_fdroid,1));
-                menuItems.add(new MenuItems(v.getContext().getString(R.string.export_details), R.drawable.ic_rate, 2));
+                List<MenuEntry> menuItems = new ArrayList<>();
+                menuItems.add(new MenuEntry(v.getContext().getString(R.string.search_market_message, v.getContext().getString(R.string.playstore)), R.drawable.ic_playstore, 0));
+                menuItems.add(new MenuEntry(v.getContext().getString(R.string.search_market_message, v.getContext().getString(R.string.fdroid)), R.drawable.ic_fdroid,1));
+                menuItems.add(new MenuEntry(v.getContext().getString(R.string.export_details), R.drawable.ic_rate, 2));
 
                 new BottomMenuDialog(menuItems, appIcon, null, mAppName, mPackageName, v.getContext()) {
                     @Override
@@ -190,12 +212,7 @@ public class PackageInfoFragment extends Fragment {
                                             sPackageUtils.getSourceDir(mPackageName, requireActivity()), requireActivity()) + ".json");
                                     sFileUtils.create(Objects.requireNonNull(PackageDetails.getPackageDetails(mPackageName, requireActivity())).toString(), mJSON);
 
-                                    new MaterialAlertDialogBuilder(requireActivity())
-                                            .setIcon(R.mipmap.ic_launcher)
-                                            .setTitle(R.string.app_name)
-                                            .setMessage(getString(R.string.export_details_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mJSON.getName()))
-                                            .setPositiveButton(R.string.cancel, (dialog, i) -> {
-                                            }).show();
+                                    new InfoDialog(appIcon, getString(R.string.export_details_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mJSON.getName()), requireActivity());
                                 }
                                 break;
                         }
@@ -235,44 +252,47 @@ public class PackageInfoFragment extends Fragment {
     }
 
     @SuppressLint("StringFormatInvalid")
-    private List<PackageInfoItems> getPackageInfoData() {
-        List<PackageInfoItems> mPackageInfoItems = new ArrayList<>();
+    private List<PackageInfoEntry> getPackageInfoData() {
+        List<PackageInfoEntry> mPackageInfoItems = new ArrayList<>();
         boolean mAppBundle = new File(sPackageUtils.getSourceDir(mPackageName, requireActivity())).getName().equals("base.apk") && SplitAPKInstaller
                 .splitApks(sPackageUtils.getParentDir(mPackageName, requireActivity())).size() > 1;
-        mPackageInfoItems.add(new PackageInfoItems(getString(R.string.package_id), mPackageName, null, null,
+        mPackageInfoItems.add(new PackageInfoEntry(getString(R.string.package_id), mPackageName, null, null,
                 getString(R.string.more), sCommonUtils.getDrawable(R.drawable.ic_dots, requireActivity())));
-        mPackageInfoItems.add(new PackageInfoItems(getString(mAppBundle ? R.string.bundle_path : R.string.apk_path), sPackageUtils.getParentDir(
+        mPackageInfoItems.add(new PackageInfoEntry(getString(mAppBundle ? R.string.bundle_path : R.string.apk_path), sPackageUtils.getParentDir(
                 mPackageName, requireActivity()), null, mAppBundle ? getString(R.string.size_bundle, sAPKUtils.getAPKSize(PackageData
                 .getBundleSize(sPackageUtils.getParentDir(mPackageName, requireActivity())))) : getString(R.string.size_apk,
                 sAPKUtils.getAPKSize(new File(sPackageUtils.getSourceDir(mPackageName, requireActivity())).length())), getString(R.string.export), sCommonUtils.getDrawable(
                 R.drawable.ic_download, requireActivity())));
-        mPackageInfoItems.add(new PackageInfoItems(getString(R.string.data_dir), sPackageUtils.getDataDir(mPackageName, requireActivity()), null, null,
-                mRootOrShizuku ? getString(R.string.reset) : null, mRootOrShizuku ? sCommonUtils.getDrawable(R.drawable.ic_reset, requireActivity()) : null));
-        mPackageInfoItems.add(new PackageInfoItems(getString(R.string.native_lib), null, sPackageUtils.getNativeLibDir(mPackageName, requireActivity()), null,
-                null, null));
-        mPackageInfoItems.add(new PackageInfoItems(getString(R.string.date_installation), null, getString(R.string.date_installed, sPackageUtils.getInstalledDate(
+        if (mRootOrShizuku) {
+            mPackageInfoItems.add(new PackageInfoEntry(getString(R.string.data_dir), sPackageUtils.getDataDir(mPackageName, requireActivity()), null, null,
+                    getString(R.string.reset), sCommonUtils.getDrawable(R.drawable.ic_reset, requireActivity())));
+        } else {
+            mPackageInfoItems.add(new PackageInfoEntry(getString(R.string.data_dir), sPackageUtils.getDataDir(mPackageName, requireActivity()), null));
+        }
+        mPackageInfoItems.add(new PackageInfoEntry(getString(R.string.native_lib), null, sPackageUtils.getNativeLibDir(mPackageName, requireActivity())));
+        mPackageInfoItems.add(new PackageInfoEntry(getString(R.string.date_installation), null, getString(R.string.date_installed, sPackageUtils.getInstalledDate(
                 mPackageName, requireActivity())) + "\n" + getString(R.string.date_updated, sPackageUtils.getUpdatedDate(mPackageName,
-                requireActivity())), null, null, null));
+                requireActivity()))));
         try {
-            mPackageInfoItems.add(new PackageInfoItems(getString(R.string.certificate), null, APKParser.getCertificateDetails(sPackageUtils.getSourceDir(
-                    mPackageName, requireActivity()), requireActivity()).trim(), null, null, null));
+            mPackageInfoItems.add(new PackageInfoEntry(getString(R.string.certificate), null, APKParser.getCertificateDetails(sPackageUtils.getSourceDir(
+                    mPackageName, requireActivity()), requireActivity()).trim()));
         } catch (Exception ignored) {
         }
         return mPackageInfoItems;
     }
 
-    private List<PackageOptionsItems> getPackageOptionsData() {
-        List<PackageOptionsItems> mPackageOptionsItems = new ArrayList<>();
+    private List<PackageOptionsEntry> getPackageOptionsData() {
+        List<PackageOptionsEntry> mPackageOptionsItems = new ArrayList<>();
         if (mLaunchIntent && sPackageUtils.isEnabled(mPackageName, requireActivity())) {
-            mPackageOptionsItems.add(new PackageOptionsItems(sCommonUtils.getDrawable(R.drawable.ic_open, requireActivity()), getString(R.string.open), 0));
+            mPackageOptionsItems.add(new PackageOptionsEntry(sCommonUtils.getDrawable(R.drawable.ic_open, requireActivity()), getString(R.string.open), 0));
         }
-        mPackageOptionsItems.add(new PackageOptionsItems(sCommonUtils.getDrawable(R.drawable.ic_explore, requireActivity()), getString(R.string.explore), 1));
+        mPackageOptionsItems.add(new PackageOptionsEntry(sCommonUtils.getDrawable(R.drawable.ic_explore, requireActivity()), getString(R.string.explore), 1));
         if (mRootOrShizuku) {
-            mPackageOptionsItems.add(new PackageOptionsItems(sCommonUtils.getDrawable(R.drawable.ic_disable, requireActivity()), getString(sPackageUtils.isEnabled(
+            mPackageOptionsItems.add(new PackageOptionsEntry(sCommonUtils.getDrawable(R.drawable.ic_disable, requireActivity()), getString(sPackageUtils.isEnabled(
                     mPackageName, requireActivity()) ? R.string.disable : R.string.enable), 2));
         }
-        mPackageOptionsItems.add(new PackageOptionsItems(sCommonUtils.getDrawable(R.drawable.ic_delete, requireActivity()), getString(R.string.uninstall), 3));
-        mPackageOptionsItems.add(new PackageOptionsItems(sCommonUtils.getDrawable(R.drawable.ic_doubledots, requireActivity()), getString(R.string.app_info), 4));
+        mPackageOptionsItems.add(new PackageOptionsEntry(sCommonUtils.getDrawable(R.drawable.ic_delete, requireActivity()), getString(R.string.uninstall), 3));
+        mPackageOptionsItems.add(new PackageOptionsEntry(sCommonUtils.getDrawable(R.drawable.ic_doubledots, requireActivity()), getString(R.string.app_info), 4));
         return mPackageOptionsItems;
     }
 
@@ -286,5 +306,10 @@ public class PackageInfoFragment extends Fragment {
                 }
             }
     );
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mPackageInfo);
+    }
 
 }

@@ -38,7 +38,7 @@ import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.PackageExplorer;
-import com.smartpack.packagemanager.utils.Serializables.ActivityItems;
+import com.smartpack.packagemanager.serializables.ActivityEntry;
 
 import java.util.List;
 
@@ -49,10 +49,10 @@ import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
  */
 public class ActivitiesAdapter extends RecyclerView.Adapter<ActivitiesAdapter.ViewHolder> {
 
-    private final List<ActivityItems> data;
+    private final List<ActivityEntry> data;
     private final String packageName;
 
-    public ActivitiesAdapter(List<ActivityItems> data, String packageName) {
+    public ActivitiesAdapter(List<ActivityEntry> data, String packageName) {
         this.data = data;
         this.packageName = packageName;
     }
@@ -67,7 +67,7 @@ public class ActivitiesAdapter extends RecyclerView.Adapter<ActivitiesAdapter.Vi
     @SuppressLint("UseCompatLoadingForDrawables")
     @Override
     public void onBindViewHolder(@NonNull ActivitiesAdapter.ViewHolder holder, int position) {
-        ActivityItems activityItems = this.data.get(position);
+        ActivityEntry activityItems = this.data.get(position);
         if (activityItems.getLabel() != null) {
             holder.mLabel.setText(activityItems.getLabel());
             holder.mLabel.setVisibility(VISIBLE);

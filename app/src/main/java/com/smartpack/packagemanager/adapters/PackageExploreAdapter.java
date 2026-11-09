@@ -12,6 +12,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.app.Activity;
+import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -61,8 +62,9 @@ public class PackageExploreAdapter extends RecyclerView.Adapter<PackageExploreAd
 
     @Override
     public void onBindViewHolder(@NonNull PackageExploreAdapter.ViewHolder holder, int position) {
+        Context context = holder.itemView.getContext();
         if (position == 0) {
-            holder.mIcon.setImageDrawable(sCommonUtils.getDrawable(R.drawable.ic_dots_horizontal, holder.mIcon.getContext()));
+            holder.mIcon.setImageDrawable(sCommonUtils.getDrawable(R.drawable.ic_dots_horizontal, context));
             holder.mIcon.setBackground(null);
             holder.mTitle.setText(null);
             holder.mSize.setVisibility(GONE);
@@ -70,7 +72,7 @@ public class PackageExploreAdapter extends RecyclerView.Adapter<PackageExploreAd
         } else {
             if (new File(this.data.get(position)).isDirectory()) {
                 holder.mIcon.setImageResource(R.drawable.ic_folder);
-                if (sThemeUtils.isDarkTheme(holder.mIcon.getContext())) {
+                if (sThemeUtils.isDarkTheme(context)) {
                     holder.mIcon.setBackgroundResource(R.drawable.ic_background_circle);
                 }
                 holder.mSize.setVisibility(GONE);
@@ -85,8 +87,8 @@ public class PackageExploreAdapter extends RecyclerView.Adapter<PackageExploreAd
                     holder.mIcon.setBackground(null);
                 } else {
                     holder.mIcon.setImageResource(R.drawable.ic_file);
-                    holder.mIcon.setColorFilter(sThemeUtils.isDarkTheme(holder.mIcon.getContext()) ? sCommonUtils.getColor(R.color.colorWhite,
-                            holder.mIcon.getContext()) : sCommonUtils.getColor(R.color.colorBlack, holder.mIcon.getContext()));
+                    holder.mIcon.setColorFilter(sThemeUtils.isDarkTheme(context) ? sCommonUtils.getColor(R.color.colorWhite,
+                            context) : sCommonUtils.getColor(R.color.colorBlack, context));
                     holder.mIcon.setBackground(null);
                 }
                 holder.mSize.setText(sAPKUtils.getAPKSize(new File(data.get(position)).length()));

@@ -29,6 +29,7 @@ import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
 import com.google.android.material.checkbox.MaterialCheckBox;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.BuildConfig;
@@ -39,8 +40,8 @@ import com.smartpack.packagemanager.dialogs.ProgressDialog;
 import com.smartpack.packagemanager.utils.APKFile;
 import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.FilePicker;
-import com.smartpack.packagemanager.utils.Serializables.APKPickerItems;
-import com.smartpack.packagemanager.utils.Serializables.MenuItems;
+import com.smartpack.packagemanager.serializables.APKPickerEntry;
+import com.smartpack.packagemanager.serializables.MenuEntry;
 import com.smartpack.packagemanager.utils.SplitAPKInstaller;
 import com.smartpack.packagemanager.utils.tasks.SplitAPKsInstallationTasks;
 
@@ -54,7 +55,6 @@ import java.util.List;
 import java.util.Objects;
 
 import in.sunilpaulmathew.sCommon.APKUtils.sAPKUtils;
-import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
 import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 import in.sunilpaulmathew.sCommon.ThemeUtils.sThemeUtils;
@@ -87,16 +87,19 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
     @Override
     public void onBindViewHolder(@NonNull ApksAdapter.ViewHolder holder, int position) {
         String item = this.data.get(position);
+        Context context = holder.itemView.getContext();
         if (item.endsWith(".apk")) {
+            holder.cardView.setCardBackgroundColor(getBackgroundColor(0, context));
             new APKFile(item).load(holder.mIcon, holder.mTitle, holder.mDescription, holder.mSize);
         } else {
-            holder.mIcon.setImageDrawable(sCommonUtils.getDrawable(R.drawable.ic_bundle, holder.mIcon.getContext()));
+            holder.cardView.setCardBackgroundColor(getBackgroundColor(1, context));
+            holder.mIcon.setImageResource(R.drawable.ic_bundle);
             holder.mTitle.setText(new File(item).getName());
             holder.mSize.setText(sAPKUtils.getAPKSize(new File(item).length()));
             holder.mDescription.setVisibility(GONE);
         }
 
-        holder.mTitle.setTextColor(sThemeUtils.isDarkTheme(holder.mTitle.getContext()) ? Color.WHITE : Color.BLACK);
+        holder.mTitle.setTextColor(sThemeUtils.isDarkTheme(context) ? Color.WHITE : Color.BLACK);
         holder.mAction.setIconResource(R.drawable.ic_menu);
         holder.mAction.setVisibility(VISIBLE);
         holder.mSize.setVisibility(VISIBLE);
@@ -134,6 +137,17 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
         holder.mAction.setOnClickListener(v -> showActionsMenu(holder.getBindingAdapterPosition(), holder.mIcon.getDrawable(), holder.mTitle.getText().toString().trim(), holder.mDescription.getText().toString().trim(), v.getContext()));
 
         AppSettings.setSlideInAnimation(holder.mIcon, position);
+    }
+
+    public int getBackgroundColor(int category, Context context) {
+        boolean dark = sThemeUtils.isDarkTheme(context);
+        String hexColor;
+        if (category == 1) {
+            hexColor = dark ? "#201A30" : "#F3E8FF";
+        } else {
+            hexColor = dark ? "#12281E" : "#ECFDF5";
+        }
+        return Color.parseColor(hexColor);
     }
 
     public void updateData(List<String> newData) {
@@ -174,9 +188,9 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
         if (currentPos == RecyclerView.NO_POSITION) return;
         String currentItem = this.data.get(currentPos);
 
-        List<MenuItems> menuItems = new ArrayList<>();
-        menuItems.add(new MenuItems(context.getString(R.string.share), R.drawable.ic_share, 0));
-        menuItems.add(new MenuItems(context.getString(R.string.delete), R.drawable.ic_delete, 1));
+        List<MenuEntry> menuItems = new ArrayList<>();
+        menuItems.add(new MenuEntry(context.getString(R.string.share), R.drawable.ic_share, 0));
+        menuItems.add(new MenuEntry(context.getString(R.string.delete), R.drawable.ic_delete, 1));
 
         new BottomMenuDialog(menuItems, icon, null, title, description, context) {
             @SuppressLint("StringFormatInvalid")
@@ -227,6 +241,7 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
     public class ViewHolder extends RecyclerView.ViewHolder implements View.OnClickListener {
         private final AppCompatImageButton mIcon;
         private final MaterialButton mAction;
+        private final MaterialCardView cardView;
         private final MaterialCheckBox mCheckBox;
         private final MaterialTextView mTitle, mDescription, mSize;
 
@@ -234,6 +249,7 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
             super(view);
             view.setOnClickListener(this);
             this.mAction = view.findViewById(R.id.open);
+            this.cardView = view.findViewById(R.id.card);
             this.mIcon = view.findViewById(R.id.icon);
             this.mCheckBox = view.findViewById(R.id.checkbox);
             this.mTitle = view.findViewById(R.id.title);
@@ -258,7 +274,7 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
 
             if (path.endsWith(".apkm")) {
                 new sExecutor() {
-                    private final List<APKPickerItems> mAPKs = new ArrayList<>();
+                    private final List<APKPickerEntry> mAPKs = new ArrayList<>();
                     private ProgressDialog mProgressDialog;
 
                     @Override
@@ -281,7 +297,7 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
                                 if (fileHeaders.getFileName().endsWith(".apk")) {
                                     File apkFile = new File(activity.getCacheDir(), fileHeaders.getFileName());
                                     zipFile.extractFile(fileHeaders, activity.getCacheDir().getAbsolutePath());
-                                    mAPKs.add(new APKPickerItems(apkFile, FilePicker.isSelectedAPK(apkFile, activity)));
+                                    mAPKs.add(new APKPickerEntry(apkFile, FilePicker.isSelectedAPK(apkFile, activity)));
 
                                     mProgressDialog.updateProgress(1);
                                 }

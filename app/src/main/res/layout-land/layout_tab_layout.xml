@@ -1,0 +1,10 @@
+<com.google.android.material.tabs.TabLayout
+    android:id="@+id/tab_Layout"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    app:tabInlineLabel="true"
+    app:tabGravity="fill"
+    app:tabMaxWidth="0dp"
+    app:tabMode="fixed" />

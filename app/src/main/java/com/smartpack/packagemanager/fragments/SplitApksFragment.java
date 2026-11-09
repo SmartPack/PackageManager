@@ -11,23 +11,26 @@ package com.smartpack.packagemanager.fragments;
 import static android.view.View.GONE;
 
 import android.annotation.SuppressLint;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.OnBackPressedCallback;
+import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
-import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.button.MaterialButton;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.SplitAPKsAdapter;
-import com.smartpack.packagemanager.dialogs.ExportSuccessDialog;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
 import com.smartpack.packagemanager.dialogs.ProgressDialog;
+import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.PackageData;
 import com.smartpack.packagemanager.utils.SplitAPKInstaller;
 
@@ -35,6 +38,7 @@ import java.io.File;
 import java.util.ArrayList;
 import java.util.List;
 
+import in.sunilpaulmathew.sCommon.CommonUtils.sCommonUtils;
 import in.sunilpaulmathew.sCommon.CommonUtils.sExecutor;
 import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
 import in.sunilpaulmathew.sCommon.PackageUtils.sPackageUtils;
@@ -45,6 +49,7 @@ import in.sunilpaulmathew.sCommon.PackageUtils.sPackageUtils;
 public class SplitApksFragment extends Fragment {
 
     private final List<String> mBatchList = new ArrayList<>();
+    private RecyclerView mRecyclerView;
     private String mPackageName;
 
     public SplitApksFragment() {
@@ -74,8 +79,8 @@ public class SplitApksFragment extends Fragment {
         View mRootView = inflater.inflate(R.layout.fragment_split_apks, container, false);
 
         MaterialButton mBatch = mRootView.findViewById(R.id.batch);
-        RecyclerView mRecyclerView = mRootView.findViewById(R.id.recycler_view);
-        mRecyclerView.setLayoutManager(new LinearLayoutManager(getActivity()));
+        mRecyclerView = mRootView.findViewById(R.id.recycler_view);
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
         mRecyclerView.addItemDecoration(new DividerItemDecoration(requireActivity(), DividerItemDecoration.VERTICAL));
         SplitAPKsAdapter mRecycleViewAdapter = new SplitAPKsAdapter(SplitAPKInstaller.splitApks(sPackageUtils.getParentDir(mPackageName, requireActivity())), mBatchList, mPackageName, mBatch, requireActivity());
         mRecyclerView.setAdapter(mRecycleViewAdapter);
@@ -107,12 +112,12 @@ public class SplitApksFragment extends Fragment {
                         }
                     }
 
+                    @SuppressLint("StringFormatInvalid")
                     @Override
                     public void onPostExecute() {
                         mProgressDialog.dismiss();
                         mBatch.setVisibility(GONE);
-                        mRecycleViewAdapter.notifyItemRangeChanged(0, mRecycleViewAdapter.getItemCount());
-                        new ExportSuccessDialog("Downloads -> " + getString(R.string.app_name) + " -> " + mPackageName, requireActivity());
+                        new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, requireActivity()), getString(R.string.export_success_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mPackageName), requireActivity());
                     }
                 }.execute()
         );
@@ -127,6 +132,11 @@ public class SplitApksFragment extends Fragment {
         });
 
         return mRootView;
+    }
+
+    public void handleOrientationChange(@NonNull Configuration configuration) {
+        if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
+        AppSettings.updateSpanCount(configuration, mRecyclerView);
     }
 
     @Override

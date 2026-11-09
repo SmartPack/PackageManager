@@ -5,6 +5,7 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:gravity="start|center_vertical"
     android:orientation="horizontal"
+    android:layout_gravity="center"
     android:padding="5dp">
 
         <androidx.appcompat.widget.LinearLayoutCompat

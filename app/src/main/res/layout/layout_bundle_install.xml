@@ -1,11 +1,11 @@
 <androidx.appcompat.widget.LinearLayoutCompat
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
+    android:layout_height="wrap_content"
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_gravity="start"
+    android:layout_gravity="center|start"
     android:orientation="vertical"
-    android:gravity="start">
+    android:gravity="center">
 
     <androidx.appcompat.widget.LinearLayoutCompat
         android:layout_width="match_parent"
@@ -26,7 +26,8 @@
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
             android:text="@string/split_apk_select"
-            android:layout_marginStart="10dp"
+            android:layout_marginHorizontal="15sp"
+            android:layout_marginVertical="5sp"
             android:textStyle="bold"
             android:textSize="20sp" />
     </androidx.appcompat.widget.LinearLayoutCompat>

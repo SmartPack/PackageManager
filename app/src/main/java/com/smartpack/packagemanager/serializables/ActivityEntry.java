@@ -6,7 +6,7 @@
  *
  */
 
-package com.smartpack.packagemanager.utils.Serializables;
+package com.smartpack.packagemanager.serializables;
 
 import android.graphics.drawable.Drawable;
 
@@ -15,14 +15,14 @@ import java.io.Serializable;
 /*
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on Sept. 17, 2025
  */
-public class ActivityItems implements Serializable {
+public class ActivityEntry implements Serializable {
 
     private final boolean exported;
     private final CharSequence label;
     private final Drawable icon;
     private final String name;
 
-    public ActivityItems(String name, CharSequence label, Drawable icon, boolean exported) {
+    public ActivityEntry(String name, CharSequence label, Drawable icon, boolean exported) {
         this.name = name;
         this.label = label;
         this.icon = icon;

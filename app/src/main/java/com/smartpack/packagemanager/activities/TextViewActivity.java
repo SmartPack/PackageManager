@@ -20,7 +20,7 @@ import com.google.android.material.button.MaterialButton;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.textview.MaterialTextView;
 import com.smartpack.packagemanager.R;
-import com.smartpack.packagemanager.dialogs.ExportSuccessDialog;
+import com.smartpack.packagemanager.dialogs.InfoDialog;
 import com.smartpack.packagemanager.dialogs.ProgressDialog;
 import com.smartpack.packagemanager.utils.PackageData;
 import com.smartpack.packagemanager.utils.PackageExplorer;
@@ -105,7 +105,7 @@ public class TextViewActivity extends BaseActivity {
                     }
                     sFileUtils.create(mText.getText().toString().trim(), new File(parentFile, new File(mPath).getName()));
 
-                    new ExportSuccessDialog("Downloads -> " + getString(R.string.app_name) + " -> " + mPackageName, this);
+                    new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, this), getString(R.string.export_success_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mPackageName), this);
                 }).show());
     }
 

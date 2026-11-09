@@ -13,7 +13,7 @@ import android.content.Intent;
 
 import com.smartpack.packagemanager.activities.InstallerActivity;
 import com.smartpack.packagemanager.services.SplitAPKInstallService;
-import com.smartpack.packagemanager.utils.Serializables.APKPickerItems;
+import com.smartpack.packagemanager.serializables.APKPickerEntry;
 
 import java.io.File;
 import java.util.ArrayList;
@@ -32,11 +32,11 @@ public class SplitAPKsInstallationTasks extends sExecutor {
 
     private final Activity mActivity;
     private final ArrayList<String> mAPKList;
-    private final List<APKPickerItems> mAPKItems;
+    private final List<APKPickerEntry> mAPKItems;
     private final OnInstallRequest mCallback;
     private final String mAPKPath;
 
-    public SplitAPKsInstallationTasks(List<APKPickerItems> apkItems, OnInstallRequest callback, Activity activity) {
+    public SplitAPKsInstallationTasks(List<APKPickerEntry> apkItems, OnInstallRequest callback, Activity activity) {
         this.mAPKItems = apkItems;
         this.mCallback = callback;
         this.mActivity = activity;
@@ -80,7 +80,7 @@ public class SplitAPKsInstallationTasks extends sExecutor {
 
     private ArrayList<String> getAPKList() {
         ArrayList<String> apkList = new ArrayList<>();
-        for (APKPickerItems items : Objects.requireNonNull(mAPKItems)) {
+        for (APKPickerEntry items : Objects.requireNonNull(mAPKItems)) {
             if (items.isSelected()) {
                 apkList.add(items.getAPKPath());
             }
@@ -91,7 +91,7 @@ public class SplitAPKsInstallationTasks extends sExecutor {
     private long getTotalSize() {
         long totalSize = 0;
         if (mAPKItems != null) {
-            for (APKPickerItems items : mAPKItems) {
+            for (APKPickerEntry items : mAPKItems) {
                 if (items.isSelected()) {
                     totalSize += items.getAPKSize();
                 }
@@ -114,7 +114,7 @@ public class SplitAPKsInstallationTasks extends sExecutor {
         int sessionId;
         sessionId = sInstallerUtils.runInstallCreate(getTotalSize(), mActivity);
         if (mAPKItems != null) {
-            for (APKPickerItems items : mAPKItems) {
+            for (APKPickerEntry items : mAPKItems) {
                 if (items.isSelected()) {
                     sInstallerUtils.runInstallWrite(items.getAPKSize(), sessionId, items.getAPKName(), items.getAPKPath(), mActivity);
                 }

@@ -9,23 +9,27 @@
 package com.smartpack.packagemanager.dialogs;
 
 import android.app.Activity;
+import android.content.DialogInterface;
 import android.os.Handler;
 import android.os.Looper;
 import android.view.View;
+import android.view.ViewGroup;
+import android.widget.FrameLayout;
 
 import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
+import com.google.android.material.bottomsheet.BottomSheetBehavior;
 import com.google.android.material.bottomsheet.BottomSheetDialog;
 import com.google.android.material.button.MaterialButton;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.BatchOptionsAdapter;
-import com.smartpack.packagemanager.utils.Serializables.BatchOptionsItems;
+import com.smartpack.packagemanager.serializables.BatchOptionsEntry;
+import com.smartpack.packagemanager.serializables.PackageEntry;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.LinkedList;
+import java.util.Queue;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
@@ -37,9 +41,9 @@ import in.sunilpaulmathew.sCommon.PackageUtils.sPackageUtils;
 public abstract class BatchSelectionDialog extends BottomSheetDialog {
 
     boolean empty = true;
-    private List<BatchOptionsItems> mBatchOptionsItems;
+    private Queue<BatchOptionsEntry> mBatchOptionsItems;
 
-    public BatchSelectionDialog(List<String> packageNames, Activity activity) {
+    public BatchSelectionDialog(Queue<PackageEntry> packageNames, Activity activity) {
         super(activity);
         View rootView = View.inflate(activity, R.layout.layout_batch_selection, null);
         MaterialButton action = rootView.findViewById(R.id.action);
@@ -67,8 +71,8 @@ public abstract class BatchSelectionDialog extends BottomSheetDialog {
                 Handler handler = new Handler(Looper.getMainLooper());
 
                 executor.execute(() -> {
-                    List<BatchOptionsItems> selectedItems = new CopyOnWriteArrayList<>();
-                    for (BatchOptionsItems items : mBatchOptionsItems) {
+                    Queue<BatchOptionsEntry> selectedItems = new LinkedList<>();
+                    for (BatchOptionsEntry items : mBatchOptionsItems) {
                         if (items.isChecked()) {
                             selectedItems.add(items);
                             if (empty) empty = false;
@@ -84,21 +88,34 @@ public abstract class BatchSelectionDialog extends BottomSheetDialog {
             }
         });
 
+        rootView.post(() -> {
+            FrameLayout bottomSheet = findViewById(com.google.android.material.R.id.design_bottom_sheet);
+            if (bottomSheet != null) {
+                bottomSheet.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+
+                BottomSheetBehavior<FrameLayout> behavior = BottomSheetBehavior.from(bottomSheet);
+                behavior.setState(BottomSheetBehavior.STATE_EXPANDED);
+                behavior.setSkipCollapsed(true);
+                behavior.setFitToContents(true);
+            }
+        });
+
+        setOnDismissListener(DialogInterface::dismiss);
         setContentView(rootView);
 
         show();
     }
 
-    private List<BatchOptionsItems> getData(List<String> packageNames, Activity activity) {
-        mBatchOptionsItems = new ArrayList<>();
-        for (String packageID : packageNames) {
-            if (packageID.contains(".") && sPackageUtils.isPackageInstalled(packageID, activity)) {
-                mBatchOptionsItems.add(new BatchOptionsItems(sPackageUtils.getAppName(packageID, activity), packageID, sPackageUtils.getAppIcon(packageID, activity), true, Integer.MIN_VALUE));
+    private Queue<BatchOptionsEntry> getData(Queue<PackageEntry> packageNames, Activity activity) {
+        mBatchOptionsItems = new LinkedList<>();
+        for (PackageEntry packageID : packageNames) {
+            if (packageID.getPackageName().contains(".") && sPackageUtils.isPackageInstalled(packageID.getPackageName(), activity)) {
+                mBatchOptionsItems.add(new BatchOptionsEntry(sPackageUtils.getAppName(packageID.getPackageName(), activity), packageID.getPackageName(), sPackageUtils.getAppIcon(packageID.getPackageName(), activity), true, Integer.MIN_VALUE));
             }
         }
         return mBatchOptionsItems;
     }
 
-    public abstract void apply(List<BatchOptionsItems> data);
+    public abstract void apply(Queue<BatchOptionsEntry> data);
 
 }

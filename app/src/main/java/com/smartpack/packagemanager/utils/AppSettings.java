@@ -10,11 +10,13 @@ package com.smartpack.packagemanager.utils;
 
 import android.app.Activity;
 import android.content.Context;
+import android.content.res.Configuration;
 import android.graphics.Rect;
 import android.view.View;
 import android.view.animation.DecelerateInterpolator;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.GridLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.smartpack.packagemanager.MainActivity;
@@ -34,6 +36,10 @@ import navView.NavView;
  * Created by sunilpaulmathew <sunil.kde@gmail.com> on February 10, 2020
  */
 public class AppSettings {
+
+    public static boolean isLandscapeMode(Configuration configuration) {
+        return configuration.orientation == Configuration.ORIENTATION_LANDSCAPE;
+    }
 
     public static int getAPKNameOptionsPosition(Context context) {
         return sCommonUtils.getInt("exportedAppName", 2, context);
@@ -108,6 +114,17 @@ public class AppSettings {
                 return country.equalsIgnoreCase("HK") ? 27 : country.equalsIgnoreCase("CN") ? 26 : 25;
             default:
                 return 0;
+        }
+    }
+
+    public static int getSpanCount(Configuration configuration) {
+        boolean landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE;
+        boolean tablet = (configuration.screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK) >= Configuration.SCREENLAYOUT_SIZE_LARGE;
+
+        if (tablet) {
+            return landscape ? 3 : 2;
+        } else {
+            return landscape ? 2 : 1;
         }
     }
 
@@ -288,6 +305,11 @@ public class AppSettings {
         }
     }
 
+    public static String getNavBarPositionDescription(Context context) {
+        return context.getString(R.string.nav_bar_position_description, sCommonUtils.getBoolean("navigationOnRight", false,
+                context) ? context.getString(R.string.nav_bar_right) : context.getString(R.string.nav_bar_left));
+    }
+
     private static String[] getLanguageMenu(Context context) {
         return new String[] {
                 context.getString(R.string.app_theme_auto),
@@ -326,10 +348,31 @@ public class AppSettings {
             @Override
             public void getItemOffsets(@NonNull Rect outRect, @NonNull View view,
                                        @NonNull RecyclerView parent, @NonNull RecyclerView.State state) {
-                if (parent.getChildAdapterPosition(view) == state.getItemCount() - 1) {
-                    outRect.bottom = getNavView(activity).getHeight();
+                RecyclerView.LayoutManager lm = parent.getLayoutManager();
+                int spanCount = (lm instanceof GridLayoutManager) ? ((GridLayoutManager) lm).getSpanCount() : 1;
+                int position = parent.getChildAdapterPosition(view);
+
+                if (position == RecyclerView.NO_POSITION) return;
+
+                outRect.setEmpty();
+
+                if (isLandscapeMode(activity.getResources().getConfiguration())) {
+                    boolean navigationOnRight = sCommonUtils.getBoolean("navigationOnRight", false, activity);
+                    int navWidth = getNavView(activity).getWidth();
+
+                    if (navigationOnRight) {
+                        if ((position % spanCount) == (spanCount - 1)) {
+                            outRect.right = navWidth;
+                        }
+                    } else {
+                        if ((position % spanCount) == 0) {
+                            outRect.left = navWidth;
+                        }
+                    }
                 } else {
-                    outRect.bottom = 0;
+                    if (position >= state.getItemCount() - spanCount) {
+                        outRect.bottom = getNavView(activity).getHeight();
+                    }
                 }
             }
         });
@@ -554,6 +597,23 @@ public class AppSettings {
         }.show();
     }
 
+    public static void setNavigationPosition(Activity activity) {
+        new sSingleChoiceDialog(sCommonUtils.getBoolean("navigationOnRight", false, activity) ? R.drawable.ic_dock_right : R.drawable.ic_dock_left, activity.getString(R.string.nav_bar_position),
+                new String[] {
+                        activity.getString(R.string.nav_bar_position_description, activity.getString(R.string.nav_bar_left)),
+                        activity.getString(R.string.nav_bar_position_description, activity.getString(R.string.nav_bar_right))
+                }, sCommonUtils.getBoolean("navigationOnRight", false, activity) ? 1 : 0, activity) {
+
+            @Override
+            public void onItemSelected(int position) {
+                int currentPosition = sCommonUtils.getBoolean("navigationOnRight", false, activity) ? 1 : 0;
+                if (position == currentPosition) return;
+                sCommonUtils.saveBoolean("navigationOnRight", position == 1, activity);
+                Utils.restartApp(activity);
+            }
+        }.show();
+    }
+
     public static void setSlideInAnimation(final View viewToAnimate, int position) {
         // Only animate items appearing for the first time
         if (position > -1) {
@@ -570,6 +630,34 @@ public class AppSettings {
             // Reset properties to ensure recycled views are displayed correctly
             viewToAnimate.setTranslationY(0f);
             viewToAnimate.setAlpha(1f);
+        }
+    }
+
+    public static void updateSpanCount(Configuration configuration, RecyclerView recyclerView) {
+        if (recyclerView == null) return;
+
+        Context context = recyclerView.getContext();
+        if (context == null) return;
+
+        RecyclerView.LayoutManager layoutManager = recyclerView.getLayoutManager();
+        int spanCount = getSpanCount(configuration);
+
+        if (layoutManager instanceof GridLayoutManager) {
+            GridLayoutManager gridLayoutManager = (GridLayoutManager) layoutManager;
+
+            if (gridLayoutManager.getSpanCount() != spanCount) {
+                gridLayoutManager.setSpanCount(spanCount);
+
+                recyclerView.getRecycledViewPool().clear();
+                recyclerView.setItemAnimator(null);
+
+                recyclerView.post(() -> {
+                    RecyclerView.Adapter<?> adapter = recyclerView.getAdapter();
+                    if (adapter != null) {
+                        adapter.notifyItemRangeChanged(0, adapter.getItemCount());
+                    }
+                });
+            }
         }
     }
 
