@@ -11,6 +11,7 @@ package com.smartpack.packagemanager.fragments;
 import static com.smartpack.packagemanager.R.layout.fragment_permissions;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
@@ -138,6 +139,7 @@ public class PermissionsFragment extends Fragment {
 
     private void loadUI(String searchTxt) {
         new sExecutor() {
+            private final Activity activity = requireActivity();
             private List<PermissionsEntry> data;
             @Override
             public void onPreExecute() {
@@ -145,7 +147,7 @@ public class PermissionsFragment extends Fragment {
 
             private List<PermissionsEntry> getData() {
                 List<PermissionsEntry> perms = new CopyOnWriteArrayList<>();
-                for (PermissionsEntry permissions : PackageDetails.getPermissions(mPackageName, requireActivity())) {
+                for (PermissionsEntry permissions : PackageDetails.getPermissions(mPackageName, activity)) {
                     if (searchTxt == null || permissions.getTitle().toLowerCase().contains(searchTxt.toLowerCase())) {
                         perms.add(permissions);
                     }
@@ -159,7 +161,7 @@ public class PermissionsFragment extends Fragment {
                     for (String permissions : mAPKParser.getPermissions()) {
                         if (searchTxt == null || permissions.toLowerCase().contains(searchTxt.toLowerCase())) {
                             perms.add(new PermissionsEntry(false, permissions, sPermissionUtils.getDescription(permissions
-                                    .replace("android.permission.", ""), requireActivity())));
+                                    .replace("android.permission.", ""), activity)));
                         }
                     }
                 } catch (NullPointerException ignored) {
@@ -175,7 +177,7 @@ public class PermissionsFragment extends Fragment {
 
             @Override
             public void onPostExecute() {
-                if (!isAdded()) return;
+                if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) return;
                 mRecycleViewAdapter.updateData(data);
                 mSearchTxt = searchTxt;
             }

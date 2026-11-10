@@ -166,7 +166,7 @@ public class ApplicationsFragment extends Fragment {
             }
         }
 
-        loadUI(mSearchText, requireActivity());
+        loadUI(mSearchText);
 
         AppSettings.applyMargin(mRecyclerView, requireActivity());
 
@@ -189,7 +189,7 @@ public class ApplicationsFragment extends Fragment {
 
             @Override
             public void afterTextChanged(Editable s) {
-                loadUI(s.toString().trim().toLowerCase(), requireActivity());
+                loadUI(s.toString().trim().toLowerCase());
             }
         });
 
@@ -208,9 +208,10 @@ public class ApplicationsFragment extends Fragment {
             }
         });
 
-        viewModel.getSortTrigger().observe(getViewLifecycleOwner(), timestamp -> loadUI(mSearchText, requireActivity()));
+        viewModel.getSortTrigger().observe(getViewLifecycleOwner(), timestamp -> loadUI(mSearchText));
 
         viewModel.getReloadTrigger().observe(getViewLifecycleOwner(), timestamp -> new sExecutor() {
+            private final Activity activity = requireActivity();
             @Override
             public void onPreExecute() {
                 mProgress.setVisibility(VISIBLE);
@@ -224,7 +225,7 @@ public class ApplicationsFragment extends Fragment {
                 }
                 if (mSearchWord.getVisibility() == VISIBLE) {
                     mSearchWord.setVisibility(GONE);
-                    Utils.toggleKeyboard(0, mSearchWord, requireActivity());
+                    Utils.toggleKeyboard(0, mSearchWord, activity);
                 }
 
                 mBatchList.clear();
@@ -232,12 +233,12 @@ public class ApplicationsFragment extends Fragment {
 
             @Override
             public void doInBackground() {
-                mData = PackageData.getData(mSearchText, mTabPosition, requireActivity());
+                mData = PackageData.getData(mSearchText, mTabPosition, activity);
             }
 
             @Override
             public void onPostExecute() {
-                if (!isAdded() || getActivity() == null) return;
+                if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                 mRecycleViewAdapter.updateData(mData);
                 mProgress.setVisibility(GONE);
@@ -247,7 +248,7 @@ public class ApplicationsFragment extends Fragment {
             }
         }.execute());
 
-        mBatchOptions.setOnClickListener(v -> batchOptionsMenu(requireActivity()));
+        mBatchOptions.setOnClickListener(v -> batchOptionsMenu());
 
         mRecyclerView.addOnScrollListener(new RecyclerView.OnScrollListener() {
             @Override
@@ -327,7 +328,7 @@ public class ApplicationsFragment extends Fragment {
     }
 
     @SuppressLint("StringFormatInvalid")
-    private void batchOptionsMenu(Activity activity) {
+    private void batchOptionsMenu() {
         new BatchSelectionDialog(mBatchList, requireActivity()) {
             @Override
             public void apply(Queue<BatchOptionsEntry> data) {
@@ -343,13 +344,14 @@ public class ApplicationsFragment extends Fragment {
                 menuItems.add(new MenuEntry(getString(R.string.export_details_selected_question), R.drawable.ic_rate,  4));
                 menuItems.add(new MenuEntry(getString(R.string.select_all), mData.size() != mBatchList.size() ? R.drawable.ic_select_unchecked : R.drawable.ic_select, 5));
 
-                new BatchOptionsDialog(menuItems, null, activity) {
+                new BatchOptionsDialog(menuItems, null, requireActivity()) {
                     @Override
                     public void onMenuItemClicked(int menuID) {
                         switch (menuID) {
                             case 0:
                                 new sExecutor() {
                                     private boolean mEmpty = true;
+                                    private final Activity activity = requireActivity();
                                     private final Queue<BatchOptionsEntry> newData = new LinkedList<>();
                                     private ProgressDialog mProgressDialog;
 
@@ -389,7 +391,7 @@ public class ApplicationsFragment extends Fragment {
                                                         PackageEntry itemOld = PackageData.getRawData().get(i);
                                                         PackageEntry itemNew = new PackageEntry(
                                                                 itemOld.getPackageName(),
-                                                                sPackageUtils.getAppName(batchOptionsItems.getPackageName(), requireActivity()).toString() + (sPackageUtils.isEnabled(itemOld.getPackageName(), requireActivity()) ? "" : " (Disabled)"),
+                                                                sPackageUtils.getAppName(batchOptionsItems.getPackageName(), activity).toString() + (sPackageUtils.isEnabled(itemOld.getPackageName(), activity) ? "" : " (Disabled)"),
                                                                 itemOld.getSourceDir(),
                                                                 itemOld.isRemoved()
                                                         );
@@ -408,7 +410,7 @@ public class ApplicationsFragment extends Fragment {
 
                                     @Override
                                     public void onPostExecute() {
-                                        if (!isAdded() || getActivity() == null) return;
+                                        if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                                         if (mProgressDialog.isShowing()) {
                                             mProgressDialog.dismiss();
@@ -429,6 +431,7 @@ public class ApplicationsFragment extends Fragment {
                                 if (mRootShell.rootAccess() || mShizukuShell.isReady()) {
                                     new sExecutor() {
                                         private boolean mEmpty = true;
+                                        private final Activity activity = requireActivity();
                                         private final Queue<BatchOptionsEntry> mNewData = new LinkedList<>();
                                         private ProgressDialog mProgressDialog;
                                         @Override
@@ -485,7 +488,7 @@ public class ApplicationsFragment extends Fragment {
 
                                         @Override
                                         public void onPostExecute() {
-                                            if (!isAdded() || getActivity() == null) return;
+                                            if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                                             if (mProgressDialog.isShowing()) {
                                                 mProgressDialog.dismiss();
@@ -509,6 +512,7 @@ public class ApplicationsFragment extends Fragment {
                             case 2:
                                 new sExecutor() {
                                     private boolean mEmpty = true;
+                                    private final Activity activity = requireActivity();
                                     private final Queue<BatchOptionsEntry> newData = new LinkedList<>();
                                     private ProgressDialog mProgressDialog;
                                     @Override
@@ -546,7 +550,7 @@ public class ApplicationsFragment extends Fragment {
 
                                     @Override
                                     public void onPostExecute() {
-                                        if (!isAdded() || getActivity() == null) return;
+                                        if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                                         if (mProgressDialog.isShowing()) {
                                             mProgressDialog.dismiss();
@@ -562,14 +566,15 @@ public class ApplicationsFragment extends Fragment {
                                 }.execute();
                                 break;
                             case 3:
-                                if (Build.VERSION.SDK_INT < 29 && sPermissionUtils.isPermissionDenied(Manifest.permission.WRITE_EXTERNAL_STORAGE, activity)) {
+                                if (Build.VERSION.SDK_INT < 29 && sPermissionUtils.isPermissionDenied(Manifest.permission.WRITE_EXTERNAL_STORAGE, requireActivity())) {
                                     sPermissionUtils.requestPermission(new String[]{
                                                     Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                                            activity);
-                                    sCommonUtils.toast(activity.getString(R.string.permission_denied_write_storage), requireActivity()).show();
+                                            requireActivity());
+                                    sCommonUtils.toast(getString(R.string.permission_denied_write_storage), requireActivity()).show();
                                 } else {
                                     new sExecutor() {
                                         private boolean mEmpty = true;
+                                        private final Activity activity = requireActivity();
                                         private ProgressDialog mProgressDialog;
                                         @Override
                                         public void onPreExecute() {
@@ -610,7 +615,7 @@ public class ApplicationsFragment extends Fragment {
 
                                         @Override
                                         public void onPostExecute() {
-                                            if (!isAdded() || getActivity() == null) return;
+                                            if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                                             if (mProgressDialog.isShowing()) {
                                                 mProgressDialog.dismiss();
@@ -626,12 +631,13 @@ public class ApplicationsFragment extends Fragment {
                                 if (Build.VERSION.SDK_INT < 29 && sPermissionUtils.isPermissionDenied(Manifest.permission.WRITE_EXTERNAL_STORAGE, requireActivity())) {
                                     sPermissionUtils.requestPermission(new String[]{
                                                     Manifest.permission.WRITE_EXTERNAL_STORAGE},
-                                            activity);
-                                    sCommonUtils.toast(getString(R.string.permission_denied_write_storage), activity).show();
+                                            requireActivity());
+                                    sCommonUtils.toast(getString(R.string.permission_denied_write_storage), requireContext()).show();
                                 } else {
                                     new sExecutor() {
                                         private boolean mEmpty = true;
                                         private File mJSON;
+                                        private final Activity activity = requireActivity();
                                         private ProgressDialog mProgressDialog;
                                         @Override
                                         public void onPreExecute() {
@@ -664,7 +670,7 @@ public class ApplicationsFragment extends Fragment {
 
                                         @Override
                                         public void onPostExecute() {
-                                            if (!isAdded() || getActivity() == null) return;
+                                            if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                                             mProgressDialog.dismiss();
 
@@ -730,9 +736,9 @@ public class ApplicationsFragment extends Fragment {
         }
     }
 
-    private void loadUI(String searchTxt, Activity activity) {
+    private void loadUI(String searchTxt) {
         new sExecutor() {
-
+            private final Activity activity = requireActivity();
             @Override
             public void onPreExecute() {
                 mProgress.setVisibility(VISIBLE);
@@ -747,7 +753,7 @@ public class ApplicationsFragment extends Fragment {
             @SuppressLint("StringFormatInvalid")
             @Override
             public void onPostExecute() {
-                if (!isAdded() || getActivity() == null) return;
+                if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                 mRecycleViewAdapter.updateData(mData);
 
@@ -763,7 +769,7 @@ public class ApplicationsFragment extends Fragment {
 
     private sExecutor removeItem(String packageName) {
         return new sExecutor() {
-
+            private final Activity activity = requireActivity();
             @Override
             public void onPreExecute() {
                 mProgress.setVisibility(VISIBLE);
@@ -782,7 +788,7 @@ public class ApplicationsFragment extends Fragment {
 
             @Override
             public void onPostExecute() {
-                if (!isAdded() || getActivity() == null) return;
+                if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
                 mRecycleViewAdapter.updateData(mData);
                 mProgress.setVisibility(GONE);
             }
@@ -820,7 +826,7 @@ public class ApplicationsFragment extends Fragment {
                         uninstallUserApp(packageName);
                     } else if (packageNameDisabled != null) {
                         new sExecutor() {
-
+                            private final Activity activity = requireActivity();
                             @Override
                             public void onPreExecute() {
                                 mProgress.setVisibility(VISIBLE);
@@ -833,7 +839,7 @@ public class ApplicationsFragment extends Fragment {
                                         PackageEntry itemOld = mData.get(i);
                                         PackageEntry itemNew = new PackageEntry(
                                                 itemOld.getPackageName(),
-                                                sPackageUtils.getAppName(itemOld.getPackageName(), requireActivity()).toString() + (sPackageUtils.isEnabled(itemOld.getPackageName(), requireActivity()) ? "" : " (Disabled)"),
+                                                sPackageUtils.getAppName(itemOld.getPackageName(), activity).toString() + (sPackageUtils.isEnabled(itemOld.getPackageName(), activity) ? "" : " (Disabled)"),
                                                 itemOld.getSourceDir(),
                                                 itemOld.isRemoved()
                                         );
@@ -849,7 +855,7 @@ public class ApplicationsFragment extends Fragment {
 
                             @Override
                             public void onPostExecute() {
-                                if (!isAdded() || getActivity() == null) return;
+                                if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
                                 mProgress.setVisibility(GONE);
 

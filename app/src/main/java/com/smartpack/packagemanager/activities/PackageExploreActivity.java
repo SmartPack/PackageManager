@@ -104,7 +104,7 @@ public class PackageExploreActivity extends BaseActivity {
             finish();
         });
 
-        reload(mRootPath, this);
+        reload(mRootPath);
 
         mSortButton.setOnClickListener(v -> {
             PopupMenu popupMenu = new PopupMenu(this, mSortButton);
@@ -113,7 +113,7 @@ public class PackageExploreActivity extends BaseActivity {
                     .setChecked(sCommonUtils.getBoolean("az_order", true, this));
             popupMenu.setOnMenuItemClickListener(item -> {
                 sCommonUtils.saveBoolean("az_order", !sCommonUtils.getBoolean("az_order", true, this), this);
-                reload(mRootPath, this);
+                reload(mRootPath);
                 return false;
             });
             popupMenu.show();
@@ -134,7 +134,7 @@ public class PackageExploreActivity extends BaseActivity {
             if (position == 0) {
                 backPressedEvent();
             } else if (new File(mPath).isDirectory()) {
-                reload(mPath, this);
+                reload(mPath);
             } else if (PackageExplorer.isTextFile(mPath)) {
                 Intent textView = new Intent(this, TextViewActivity.class);
                 textView.putExtra(TextViewActivity.PATH_INTENT, mPath);
@@ -158,10 +158,11 @@ public class PackageExploreActivity extends BaseActivity {
         };
     }
 
-    private void reload(String path, Activity activity) {
+    private void reload(String path) {
         new sExecutor() {
             private boolean failed = false;
             private Drawable appIcon = null;
+            private final Activity activity = PackageExploreActivity.this;
             private String appName = null;
 
             @Override
@@ -189,6 +190,7 @@ public class PackageExploreActivity extends BaseActivity {
             @SuppressLint("StringFormatInvalid")
             @Override
             public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 mProgressBar.setVisibility(GONE);
                 if (failed) {
                     mRecyclerView.setVisibility(GONE);
@@ -217,7 +219,7 @@ public class PackageExploreActivity extends BaseActivity {
             sFileUtils.delete(new File(getCacheDir().getPath(),"apk"));
             finish();
         } else {
-            reload(Objects.requireNonNull(new File(mRootPath).getParentFile()).getPath(), this);
+            reload(Objects.requireNonNull(new File(mRootPath).getParentFile()).getPath());
         }
     }
 

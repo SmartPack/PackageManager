@@ -106,6 +106,7 @@ public class SingleAPKTasks extends sExecutor {
     @SuppressLint("StringFormatInvalid")
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         mProgressDialog.dismiss();
         if (mFileName.endsWith(".apk")) {
             mCallback.onInstall(apkDetailsIntent());

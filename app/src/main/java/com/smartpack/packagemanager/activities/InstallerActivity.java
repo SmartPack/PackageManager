@@ -69,6 +69,7 @@ public class InstallerActivity extends BaseActivity {
         mStatus = findViewById(R.id.status);
 
         new sExecutor() {
+            private final Activity activity = InstallerActivity.this;
             @Override
             public void onPreExecute() {
             }
@@ -80,7 +81,7 @@ public class InstallerActivity extends BaseActivity {
 
                 loadPackageDetails();
 
-                mUpdating = sPackageUtils.isPackageInstalled(mPackageName, InstallerActivity.this);
+                mUpdating = sPackageUtils.isPackageInstalled(mPackageName, activity);
             }
 
             private void loadPackageDetails() {
@@ -118,6 +119,7 @@ public class InstallerActivity extends BaseActivity {
 
             @Override
             public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (mAppName != null) {
                     mTitle.setText(mAppName);
                 } else {

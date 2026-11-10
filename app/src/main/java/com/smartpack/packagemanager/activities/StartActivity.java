@@ -56,16 +56,17 @@ public class StartActivity extends AppCompatActivity {
                 mProgress.setVisibility(View.VISIBLE);
                 mMainText.setText(getString(R.string.initializing));
                 mBottomLayout.setVisibility(View.GONE);
-                loadData(mProgress, this);
+                loadData(mProgress);
                 sCommonUtils.saveBoolean("welcomeMessage",false, this);
             });
         } else {
-            loadData(mProgress, this);
+            loadData(mProgress);
         }
     }
 
-    private static void loadData(ContentLoadingProgressBar progressBar, Activity activity) {
+    private void loadData(ContentLoadingProgressBar progressBar) {
         new sExecutor() {
+            private final Activity activity = StartActivity.this;
             @Override
             public void onPreExecute() {
             }
@@ -77,6 +78,7 @@ public class StartActivity extends AppCompatActivity {
 
             @Override
             public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 Intent mainActivity = new Intent(activity, MainActivity.class);
                 activity.startActivity(mainActivity);
                 activity.finish();

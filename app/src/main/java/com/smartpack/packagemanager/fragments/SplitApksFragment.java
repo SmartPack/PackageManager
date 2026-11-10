@@ -11,6 +11,7 @@ package com.smartpack.packagemanager.fragments;
 import static android.view.View.GONE;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -87,11 +88,12 @@ public class SplitApksFragment extends Fragment {
 
         mBatch.setOnClickListener(v ->
                 new sExecutor() {
+                    private final Activity activity = requireActivity();
                     private ProgressDialog mProgressDialog;
                     @SuppressLint("StringFormatInvalid")
                     @Override
                     public void onPreExecute() {
-                        mProgressDialog = new ProgressDialog(v.getContext());
+                        mProgressDialog = new ProgressDialog(activity);
                         mProgressDialog.setIcon(R.mipmap.ic_launcher);
                         mProgressDialog.setTitle(getString(R.string.exporting, "..."));
                         mProgressDialog.show();
@@ -100,14 +102,14 @@ public class SplitApksFragment extends Fragment {
                     @Override
                     public void doInBackground() {
                         mProgressDialog.setMax(mBatchList.size());
-                        PackageData.makePackageFolder(v.getContext());
-                        File mParentFile = new File(PackageData.getPackageDir(v.getContext()), mPackageName);
+                        PackageData.makePackageFolder(activity);
+                        File mParentFile = new File(PackageData.getPackageDir(activity), mPackageName);
                         if (!mParentFile.exists()) {
                             sFileUtils.mkdir(mParentFile);
                         }
 
                         for (String apkNAme : mBatchList) {
-                            sFileUtils.copy(new File(sPackageUtils.getParentDir(mPackageName, v.getContext()), apkNAme), new File(mParentFile, apkNAme));
+                            sFileUtils.copy(new File(sPackageUtils.getParentDir(mPackageName, activity), apkNAme), new File(mParentFile, apkNAme));
                             mProgressDialog.updateProgress(1);
                         }
                     }
@@ -115,9 +117,10 @@ public class SplitApksFragment extends Fragment {
                     @SuppressLint("StringFormatInvalid")
                     @Override
                     public void onPostExecute() {
+                        if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) return;
                         mProgressDialog.dismiss();
                         mBatch.setVisibility(GONE);
-                        new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, requireActivity()), getString(R.string.export_success_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mPackageName), requireActivity());
+                        new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, activity), getString(R.string.export_success_message, "Downloads -> " + getString(R.string.app_name) + " -> " + mPackageName), activity);
                     }
                 }.execute()
         );

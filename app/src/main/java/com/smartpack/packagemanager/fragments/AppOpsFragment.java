@@ -9,6 +9,7 @@
 package com.smartpack.packagemanager.fragments;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
@@ -131,6 +132,7 @@ public class AppOpsFragment extends Fragment {
 
     private void loadUI(String searchTxt) {
         new sExecutor() {
+            private final Activity activity = requireActivity();
             private List<PermissionsEntry> data;
             @Override
             public void onPreExecute() {
@@ -156,7 +158,7 @@ public class AppOpsFragment extends Fragment {
 
             @Override
             public void onPostExecute() {
-                if (!isAdded()) return;
+                if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) return;
                 mRecycleViewAdapter.updateData(data);
                 mSearchTxt = searchTxt;
             }

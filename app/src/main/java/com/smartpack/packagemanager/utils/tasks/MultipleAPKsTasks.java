@@ -83,6 +83,7 @@ public class MultipleAPKsTasks extends sExecutor {
 
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         mProgressDialog.dismiss();
         new SplitAPKsInstallationTasks(mAPKs, mInstallApp::launch, mActivity).execute();
     }

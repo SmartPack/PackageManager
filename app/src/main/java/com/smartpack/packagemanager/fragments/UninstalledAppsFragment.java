@@ -12,6 +12,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
@@ -155,7 +156,7 @@ public class UninstalledAppsFragment extends Fragment {
                 sCommonUtils.toast(v.getContext().getString(R.string.feature_unavailable_message), v.getContext()).show();
                 return;
             }
-            restore(v.getContext()).execute();
+            restore().execute();
         });
 
         mRecyclerViewSwipeListener = new RecyclerViewSwipeListener(mRecyclerView) {
@@ -194,7 +195,7 @@ public class UninstalledAppsFragment extends Fragment {
 
     private void loadUI(String searchTxt) {
         new sExecutor() {
-
+            private final Activity activity = requireActivity();
             @Override
             public void onPreExecute() {
                 mProgress.setVisibility(VISIBLE);
@@ -202,15 +203,13 @@ public class UninstalledAppsFragment extends Fragment {
 
             @Override
             public void doInBackground() {
-                mData = getData(searchTxt, requireActivity());
+                mData = getData(searchTxt, activity);
             }
 
             @SuppressLint("StringFormatInvalid")
             @Override
             public void onPostExecute() {
-                if (!isAdded()) {
-                    return;
-                }
+                if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) return;
 
                 mRecycleViewAdapter.updateData(mData);
 
@@ -235,9 +234,9 @@ public class UninstalledAppsFragment extends Fragment {
         return mData;
     }
 
-    private sExecutor restore(Context context) {
+    private sExecutor restore() {
         return new sExecutor() {
-
+            private final Activity activity = requireActivity();
             @Override
             public void onPreExecute() {
                 mProgress.setVisibility(View.VISIBLE);
@@ -271,10 +270,11 @@ public class UninstalledAppsFragment extends Fragment {
 
             @Override
             public void onPostExecute() {
+                if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) return;
                 mRestoreList.clear();
                 mRecycleViewAdapter.updateData(mData);
                 mProgress.setVisibility(GONE);
-                new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, requireActivity()), getString(R.string.restore_success_message), context);
+                new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, activity), getString(R.string.restore_success_message), activity);
             }
         };
     }

@@ -12,6 +12,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -75,6 +76,7 @@ public class ManifestFragment extends Fragment {
         ProgressBar mProgress = mRootView.findViewById(R.id.progress);
 
         new sExecutor() {
+            private final Activity activity = requireActivity();
             private String mManifest = null;
 
             @Override
@@ -87,7 +89,7 @@ public class ManifestFragment extends Fragment {
                 if (mAPKPicked) {
                     mManifest = new APKParser().getManifestAsString();
                 } else {
-                    try (ZipFile zipFile = new ZipFile(sPackageUtils.getSourceDir(mPackageName, requireActivity()))) {
+                    try (ZipFile zipFile = new ZipFile(sPackageUtils.getSourceDir(mPackageName, activity))) {
                         InputStream inputStream = zipFile.getInputStream(zipFile.getEntry("AndroidManifest.xml"));
                         mManifest = new aXMLDecoder(inputStream, new ResourceTableParser(zipFile.getInputStream(zipFile.getEntry("resources.arsc"))).parse()).decodeAsString();
                     } catch (Exception ignored) {
@@ -98,14 +100,14 @@ public class ManifestFragment extends Fragment {
             @SuppressLint("StringFormatInvalid")
             @Override
             public void onPostExecute() {
-                if (!isAdded()) {
+                if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
                 mProgress.setVisibility(GONE);
                 if (mManifest != null && !mManifest.isEmpty()) {
                     mText.setText(mManifest);
                 } else {
-                    sCommonUtils.toast(getString(R.string.failed_decode_xml, "AndroidManifest.xml"), requireActivity()).show();
+                    sCommonUtils.toast(getString(R.string.failed_decode_xml, "AndroidManifest.xml"), activity).show();
                 }
             }
         }.execute();

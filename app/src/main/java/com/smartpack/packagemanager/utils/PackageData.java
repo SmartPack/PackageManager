@@ -76,8 +76,6 @@ public class PackageData {
                     mAppType = true;
                 }
 
-                sCommonUtils.saveInt("showAppType", tabPosition, context);
-
                 if (mAppType && item.getPackageName().contains(".")) {
                     if (searchTxt == null || (isTextMatched(item.getAppName(), searchTxt)
                             || isTextMatched(item.getPackageName(), searchTxt))) {
@@ -96,6 +94,9 @@ public class PackageData {
                     mData.sort((lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(lhs.getAppName(), rhs.getAppName()));
                 }
             }
+
+            sCommonUtils.saveInt("showAppType", tabPosition, context);
+
             if (sCommonUtils.getBoolean("reverse_order", false, context)) {
                 Collections.reverse(mData);
             }

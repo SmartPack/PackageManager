@@ -13,6 +13,7 @@ import static android.view.View.VISIBLE;
 
 import android.Manifest;
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Build;
@@ -177,6 +178,7 @@ public class ApksFragment extends Fragment {
 
         mBatch.setOnClickListener(v ->
                 new sExecutor() {
+                    private final Activity activity = requireActivity();
 
                     @Override
                     public void onPreExecute() {
@@ -195,6 +197,7 @@ public class ApksFragment extends Fragment {
 
                     @Override
                     public void onPostExecute() {
+                        if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
                         mProgress.setVisibility(GONE);
                         loadUI(mSearchText).execute();
                     }
@@ -228,6 +231,7 @@ public class ApksFragment extends Fragment {
 
     private sExecutor loadUI(String searchTxt) {
         return new sExecutor() {
+            private final Activity activity = requireActivity();
             @Override
             public void onPreExecute() {
                 mFAB.setVisibility(GONE);
@@ -236,13 +240,13 @@ public class ApksFragment extends Fragment {
 
             @Override
             public void doInBackground() {
-                mData = Downloads.getData(searchTxt, mTabPosition, requireActivity());
+                mData = Downloads.getData(searchTxt, mTabPosition, activity);
             }
 
             @SuppressLint("StringFormatInvalid")
             @Override
             public void onPostExecute() {
-                if (!isAdded()) {
+                if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
 

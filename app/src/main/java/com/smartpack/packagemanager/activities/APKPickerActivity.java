@@ -166,6 +166,7 @@ public class APKPickerActivity extends BaseActivity {
 
             @Override
             public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 if (mProgressDialog != null && mProgressDialog.isShowing()) {
                     try {
                         mProgressDialog.dismiss();

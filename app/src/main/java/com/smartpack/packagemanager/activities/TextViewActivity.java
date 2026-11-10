@@ -74,6 +74,7 @@ public class TextViewActivity extends BaseActivity {
 
             @Override
             public void onPostExecute() {
+                if (activity.isFinishing() || activity.isDestroyed()) return;
                 mProgressDialog.dismiss();
                 if (mPath != null) {
                     mTitle.setText(new File(mPath).getName());

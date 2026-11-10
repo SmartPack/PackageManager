@@ -10,6 +10,7 @@ package com.smartpack.packagemanager.utils.tasks;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
@@ -83,11 +84,13 @@ public class ExportBundleTasks extends sExecutor {
     @SuppressLint("StringFormatInvalid")
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         mProgressDialog.dismiss();
         new MaterialAlertDialogBuilder(mActivity)
                 .setIcon(mIcon)
                 .setTitle(mAppName)
                 .setMessage(mActivity.getString(R.string.export_bundle_summary, "Downloads -> " + mActivity.getString(R.string.app_name)))
+                .setOnDismissListener(DialogInterface::dismiss)
                 .setNegativeButton(mActivity.getString(R.string.cancel), (dialog, id) -> {
                 })
                 .setPositiveButton(mActivity.getString(R.string.share), (dialog, id) -> {

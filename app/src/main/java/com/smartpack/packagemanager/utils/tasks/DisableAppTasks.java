@@ -64,6 +64,7 @@ public class DisableAppTasks extends sExecutor {
     @SuppressLint("StringFormatInvalid")
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         mProgressDialog.dismiss();
         if (mResult != null && (mResult.contains("new state: disabled") || mResult.contains("new state: enabled"))) {
             Intent intent = new Intent();

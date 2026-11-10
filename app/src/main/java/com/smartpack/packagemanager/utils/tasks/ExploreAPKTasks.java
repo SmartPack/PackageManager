@@ -63,6 +63,7 @@ public class ExploreAPKTasks extends sExecutor {
 
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         mProgressDialog.dismiss();
         Intent explorer = new Intent(mActivity, PackageExploreActivity.class);
         explorer.putExtra(PackageExploreActivity.PACKAGE_INTENT, mPackageName);

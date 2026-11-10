@@ -10,7 +10,6 @@ package com.smartpack.packagemanager.utils.tasks;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.Context;
 import android.graphics.Bitmap;
 
 import com.smartpack.packagemanager.R;
@@ -30,7 +29,7 @@ import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
  */
 public class SaveIconTasks extends sExecutor {
 
-    private final Context mActivity;
+    private final Activity mActivity;
     private final Bitmap mBitmap;
     private final String mName, mPackageName;
 
@@ -64,6 +63,7 @@ public class SaveIconTasks extends sExecutor {
     @SuppressLint("StringFormatInvalid")
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, mActivity), mActivity.getString(R.string.export_success_message, "Downloads -> " + mActivity.getString(R.string.app_name) + " -> " + mPackageName), mActivity);
     }
 

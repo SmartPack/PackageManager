@@ -12,6 +12,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
+import android.app.Activity;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -71,25 +72,26 @@ public class ActivitiesFragment extends Fragment {
 
         new sExecutor() {
             private ActivitiesAdapter mRecycleViewAdapter;
+            private final Activity activity = requireActivity();
             private ProgressBar mProgressBar;
             @Override
             public void onPreExecute() {
                 mProgressBar = mRootView.findViewById(R.id.progress);
                 mRecyclerView = mRootView.findViewById(R.id.recycler_view);
                 mProgressBar.setVisibility(VISIBLE);
-                mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
-                mRecyclerView.addItemDecoration(new DividerItemDecoration(requireActivity(), DividerItemDecoration.VERTICAL));
+                mRecyclerView.setLayoutManager(new GridLayoutManager(activity, AppSettings.getSpanCount(getResources().getConfiguration())));
+                mRecyclerView.addItemDecoration(new DividerItemDecoration(activity, DividerItemDecoration.VERTICAL));
             }
 
             @Override
             public void doInBackground() {
-                mRecycleViewAdapter = new ActivitiesAdapter(PackageDetails.getActivities(mPackageName, requireActivity()), mPackageName);
+                mRecycleViewAdapter = new ActivitiesAdapter(PackageDetails.getActivities(mPackageName, activity), mPackageName);
             }
 
             @SuppressLint("StringFormatInvalid")
             @Override
             public void onPostExecute() {
-                if (!isAdded()) {
+                if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
                 mProgressBar.setVisibility(GONE);

@@ -8,6 +8,7 @@
 
 package com.smartpack.packagemanager.fragments;
 
+import android.app.Activity;
 import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
@@ -45,18 +46,19 @@ public class APKDetailsFragment extends Fragment {
         
         new sExecutor() {
             private APKDetailsAdapter mAdapter;
+            private final Activity activity = requireActivity();
             @Override
             public void onPreExecute() {
             }
 
             @Override
             public void doInBackground() {
-                mAdapter = new APKDetailsAdapter(APKData.getData(requireActivity()));
+                mAdapter = new APKDetailsAdapter(APKData.getData(activity));
             }
 
             @Override
             public void onPostExecute() {
-                if (!isAdded()) {
+                if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) {
                     return;
                 }
                 mRecyclerView.setAdapter(mAdapter);

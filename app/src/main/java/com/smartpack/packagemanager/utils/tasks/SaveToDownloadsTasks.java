@@ -9,7 +9,7 @@
 package com.smartpack.packagemanager.utils.tasks;
 
 import android.annotation.SuppressLint;
-import android.content.Context;
+import android.app.Activity;
 
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.dialogs.InfoDialog;
@@ -29,21 +29,21 @@ import in.sunilpaulmathew.sCommon.FileUtils.sFileUtils;
  */
 public class SaveToDownloadsTasks extends sExecutor {
 
-    private final Context mContext;
+    private final Activity mActivity;
     private final File mSource;
     private final String mPackageName;
     private static ProgressDialog mProgressDialog;
 
-    public SaveToDownloadsTasks(File source, String packageName, Context context) {
-        mSource = source;
-        mPackageName = packageName;
-        mContext = context;
+    public SaveToDownloadsTasks(File source, String packageName, Activity activity) {
+        this.mSource = source;
+        this.mPackageName = packageName;
+        this.mActivity = activity;
 
     }
 
     @Override
     public void onPreExecute() {
-        mProgressDialog = new ProgressDialog(mContext);
+        mProgressDialog = new ProgressDialog(mActivity);
         mProgressDialog.setIcon(R.mipmap.ic_launcher);
         mProgressDialog.setTitle(R.string.preparing_message);
         mProgressDialog.show();
@@ -51,8 +51,8 @@ public class SaveToDownloadsTasks extends sExecutor {
 
     @Override
     public void doInBackground() {
-        PackageData.makePackageFolder(mContext);
-        File mParentFile = new File(PackageData.getPackageDir(mContext), mPackageName);
+        PackageData.makePackageFolder(mActivity);
+        File mParentFile = new File(PackageData.getPackageDir(mActivity), mPackageName);
         if (!mParentFile.exists()) {
             sFileUtils.mkdir(mParentFile);
         }
@@ -65,8 +65,9 @@ public class SaveToDownloadsTasks extends sExecutor {
     @SuppressLint("StringFormatInvalid")
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         mProgressDialog.dismiss();
-        new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, mContext), mContext.getString(R.string.export_success_message,"Downloads -> " + mContext.getString(R.string.app_name) + " -> " + mPackageName), mContext);
+        new InfoDialog(sCommonUtils.getDrawable(R.mipmap.ic_launcher, mActivity), mActivity.getString(R.string.export_success_message,"Downloads -> " + mActivity.getString(R.string.app_name) + " -> " + mPackageName), mActivity);
     }
 
 }

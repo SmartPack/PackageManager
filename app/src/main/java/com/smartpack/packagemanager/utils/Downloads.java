@@ -24,22 +24,25 @@ public class Downloads {
     public static List<String> getData(String searchText, int tabPosition, Context context) {
         List<String> mData = new ArrayList<>();
         for (File mFile : getDownloadList(context)) {
-            if (tabPosition == 1) {
-                if (mFile.exists() && mFile.getName().endsWith(".apkm")) {
-                    if (searchText == null || PackageData.isTextMatched(mFile.getName(), searchText)) {
-                        mData.add(mFile.getAbsolutePath());
+            if (mFile != null) {
+                if (tabPosition == 1) {
+                    if (mFile.exists() && mFile.getName().endsWith(".apkm")) {
+                        if (searchText == null || PackageData.isTextMatched(mFile.getName(), searchText)) {
+                            mData.add(mFile.getAbsolutePath());
+                        }
                     }
-                }
-            } else {
-                if (mFile.exists() && mFile.getName().endsWith(".apk")) {
-                    if (searchText == null || PackageData.isTextMatched(mFile.getName(), searchText)) {
-                        mData.add(mFile.getAbsolutePath());
+                } else {
+                    if (mFile.exists() && mFile.getName().endsWith(".apk")) {
+                        if (searchText == null || PackageData.isTextMatched(mFile.getName(), searchText)) {
+                            mData.add(mFile.getAbsolutePath());
+                        }
                     }
                 }
             }
-
-            sCommonUtils.saveInt("exportedTypes", tabPosition, context);
         }
+
+        sCommonUtils.saveInt("exportedTypes", tabPosition, context);
+
         if (sCommonUtils.getBoolean("reverse_order_exports", false, context)) {
             mData.sort((lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(rhs, lhs));
         } else {
@@ -50,7 +53,9 @@ public class Downloads {
 
     private static File[] getDownloadList(Context context) {
         PackageData.makePackageFolder(context);
-        return PackageData.getPackageDir(context).listFiles();
+        File dir = PackageData.getPackageDir(context);
+        File[] files = dir.listFiles();
+        return files != null ? files : new File[0];
     }
 
 }

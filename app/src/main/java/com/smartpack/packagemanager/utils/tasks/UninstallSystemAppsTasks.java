@@ -75,6 +75,7 @@ public class UninstallSystemAppsTasks extends sExecutor {
 
     @Override
     public void onPostExecute() {
+        if (mActivity.isFinishing() || mActivity.isDestroyed()) return;
         mProgressDialog.dismiss();
         if (result != null && !result.trim().isEmpty() && !result.trim().equalsIgnoreCase("success")) {
             new InfoDialog(mIcon, result.trim(), mActivity);
