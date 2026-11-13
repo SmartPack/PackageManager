@@ -12,6 +12,7 @@ import static android.view.View.GONE;
 import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
+import android.content.Context;
 import android.content.Intent;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -168,7 +169,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
         }
     }
 
-    public void updateData(@NonNull List<PackageEntry> newData) {
+    public void updateData(@NonNull List<PackageEntry> newData, Context context) {
         DiffUtil.DiffResult diffResult = DiffUtil.calculateDiff(new DiffUtil.Callback() {
             @Override
             public int getOldListSize() {
@@ -194,7 +195,7 @@ public class ApplicationsAdapter extends RecyclerView.Adapter<ApplicationsAdapte
                 PackageEntry newItem = newData.get(newItemPosition);
 
                 return Objects.equals(oldItem.getPackageName(), newItem.getPackageName())
-                        && Objects.equals(oldItem.getUpdatedTime(), newItem.getUpdatedTime());
+                        && Objects.equals(oldItem.getUpdatedTime(context), newItem.getUpdatedTime(context));
             }
         });
 

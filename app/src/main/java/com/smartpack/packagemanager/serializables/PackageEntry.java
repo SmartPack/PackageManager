@@ -40,7 +40,6 @@ public class PackageEntry implements Serializable {
     private final boolean removed;
     private final String mPackageName, mAppName, mAPKPath;
     private int category;
-    private long firstInstalled, lastUpdated;
 
     public PackageEntry(String packageName, String appName, String apkPath, boolean removed) {
         this.mPackageName = packageName;
@@ -89,12 +88,20 @@ public class PackageEntry implements Serializable {
         return new File(mAPKPath).length();
     }
 
-    public long getInstalledTime() {
-        return firstInstalled;
+    public long getInstalledTime(Context context) {
+        return Objects.requireNonNull(getPackageInfo(context)).firstInstallTime;
     }
 
-    public long getUpdatedTime() {
-        return lastUpdated;
+    public long getUpdatedTime(Context context) {
+        return Objects.requireNonNull(getPackageInfo(context)).lastUpdateTime;
+    }
+
+    private PackageInfo getPackageInfo(Context context) {
+        try {
+            return context.getPackageManager().getPackageInfo(mPackageName, 0);
+        } catch (Exception ignored) {
+        }
+        return null;
     }
 
     public int getBackgroundColor(int category, Context context) {
@@ -138,8 +145,6 @@ public class PackageEntry implements Serializable {
                             ai = pi.applicationInfo;
                             Objects.requireNonNull(ai).sourceDir = mAPKPath;
                             ai.publicSourceDir = mAPKPath;
-                            firstInstalled = pi.firstInstallTime;
-                            lastUpdated = pi.lastUpdateTime;
                         }
                     }
 

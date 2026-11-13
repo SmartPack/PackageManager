@@ -85,9 +85,9 @@ public class PackageData {
                 if (PackageData.getSortingType(context) == 4) {
                     mData.sort(Comparator.comparingLong(PackageEntry::getAPKSize));
                 } else if (PackageData.getSortingType(context) == 3) {
-                    mData.sort(Comparator.comparingLong(PackageEntry::getUpdatedTime));
+                    mData.sort(Comparator.comparingLong(lhs -> lhs.getUpdatedTime(context)));
                 } else if (PackageData.getSortingType(context) == 2) {
-                    mData.sort(Comparator.comparingLong(PackageEntry::getInstalledTime));
+                    mData.sort(Comparator.comparingLong(lhs -> lhs.getInstalledTime(context)));
                 } else if (PackageData.getSortingType(context) == 1) {
                     mData.sort((lhs, rhs) -> String.CASE_INSENSITIVE_ORDER.compare(lhs.getPackageName(), rhs.getPackageName()));
                 } else {

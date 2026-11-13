@@ -240,7 +240,7 @@ public class ApplicationsFragment extends Fragment {
             public void onPostExecute() {
                 if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
-                mRecycleViewAdapter.updateData(mData);
+                mRecycleViewAdapter.updateData(mData, activity);
                 mProgress.setVisibility(GONE);
                 mFAB.setVisibility(VISIBLE);
                 mProgress.setIndeterminate(true);
@@ -416,7 +416,7 @@ public class ApplicationsFragment extends Fragment {
                                             mProgressDialog.dismiss();
                                         }
                                         if (!mEmpty) {
-                                            mRecycleViewAdapter.updateData(mData);
+                                            mRecycleViewAdapter.updateData(mData, activity);
                                             mRecycleViewAdapter.refreshData();
                                             if (!newData.isEmpty()) {
                                                 new BatchResultsDialog(newData, activity);
@@ -494,7 +494,7 @@ public class ApplicationsFragment extends Fragment {
                                                 mProgressDialog.dismiss();
                                             }
                                             if (!mEmpty) {
-                                                mRecycleViewAdapter.updateData(mData);
+                                                mRecycleViewAdapter.updateData(mData, activity);
                                                 mBatchList.clear();
                                                 mBatchOptions.setVisibility(GONE);
                                                 if (!mNewData.isEmpty()) {
@@ -755,7 +755,7 @@ public class ApplicationsFragment extends Fragment {
             public void onPostExecute() {
                 if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
 
-                mRecycleViewAdapter.updateData(mData);
+                mRecycleViewAdapter.updateData(mData, activity);
 
                 mSearchText = searchTxt;
                 mSearchWord.setHint(getString(R.string.search_market_message, mRecycleViewAdapter.getItemCount() + " " + getString(R.string.applications)));
@@ -789,7 +789,7 @@ public class ApplicationsFragment extends Fragment {
             @Override
             public void onPostExecute() {
                 if (!isAdded() || isDetached() || getView() == null || activity.isFinishing() || activity.isDestroyed()) return;
-                mRecycleViewAdapter.updateData(mData);
+                mRecycleViewAdapter.updateData(mData, activity);
                 mProgress.setVisibility(GONE);
             }
         };
@@ -859,7 +859,7 @@ public class ApplicationsFragment extends Fragment {
 
                                 mProgress.setVisibility(GONE);
 
-                                mRecycleViewAdapter.updateData(mData);
+                                mRecycleViewAdapter.updateData(mData, activity);
                                 mRecycleViewAdapter.refreshData();
                             }
                         }.execute();
