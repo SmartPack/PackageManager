@@ -13,7 +13,6 @@ import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
 import android.os.Bundle;
@@ -196,14 +195,39 @@ public class UninstalledAppsFragment extends Fragment {
     private void loadUI(String searchTxt) {
         new sExecutor() {
             private final Activity activity = requireActivity();
+
             @Override
             public void onPreExecute() {
-                mProgress.setVisibility(VISIBLE);
+                if (mProgress != null) {
+                    mProgress.setVisibility(VISIBLE);
+                }
+            }
+
+            private List<PackageEntry> getData(String searchTxt) {
+                mData = new ArrayList<>();
+                List<PackageEntry> removedPackages = PackageData.getRemovedPackagesData();
+
+                if (removedPackages != null) {
+                    for (PackageEntry item : new ArrayList<>(removedPackages)) {
+                        String pkgName = item.getPackageName();
+                        if (searchTxt == null || (pkgName != null && pkgName.contains(searchTxt))) {
+                            mData.add(item);
+                        }
+                    }
+                }
+
+                if (sCommonUtils.getBoolean("reverse_order", false, activity)) {
+                    Collections.reverse(mData);
+                }
+                return mData;
             }
 
             @Override
             public void doInBackground() {
-                mData = getData(searchTxt, activity);
+                List<PackageEntry> data = getData(searchTxt);
+                if (data != null) {
+                    mData = data;
+                }
             }
 
             @SuppressLint("StringFormatInvalid")
@@ -211,7 +235,9 @@ public class UninstalledAppsFragment extends Fragment {
             public void onPostExecute() {
                 if (!isAdded() || isDetached() || activity.isFinishing() || activity.isDestroyed()) return;
 
-                mRecycleViewAdapter.updateData(mData);
+                if (mData != null && !mData.isEmpty()) {
+                    mRecycleViewAdapter.updateData(mData);
+                }
 
                 mSearchText = searchTxt;
                 mSearchWord.setHint(getString(R.string.search_market_message, mRecycleViewAdapter.getItemCount() + " " + getString(R.string.uninstalled_apps)));
@@ -219,19 +245,6 @@ public class UninstalledAppsFragment extends Fragment {
                 mProgress.setVisibility(GONE);
             }
         }.execute();
-    }
-
-    private List<PackageEntry> getData(String searchTxt, Context context) {
-        mData = new ArrayList<>();
-        for (PackageEntry packageItems : PackageData.getRemovedPackagesData()) {
-            if (searchTxt == null || packageItems.getPackageName().contains(searchTxt)) {
-                mData.add(packageItems);
-            }
-        }
-        if (sCommonUtils.getBoolean("reverse_order", false, context)) {
-            Collections.reverse(mData);
-        }
-        return mData;
     }
 
     private sExecutor restore() {
