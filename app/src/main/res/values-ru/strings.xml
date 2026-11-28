@@ -69,7 +69,7 @@
     <string name="share_app_Summary">"Предложить друзьям использовать Package Manager"</string>
     <string name="source_code_summary">"Package Manage- это приложение с открытым исходным кодом, которое готово принимать вклад сообщества разработчиков. Щелкните здесь, чтобы ознакомиться с исходным кодом!"</string>
     <string name="support_summary">"Присоединиться к группе поддержки в Telegram"</string>
-    <string name="batch_options">"Пакетные операции (%s)"</string>
+    <string name="batch_options">"Пакетные операции"</string>
     <string name="batch_list_added">"%s добавлен в список пакетной обработки"</string>
     <string name="batch_list_removed">"%s удален из списка пакетной обработки"</string>
     <string name="explore_error_status">"Не удалось обозреть %s!"</string>
@@ -165,4 +165,19 @@
     <string name="applications">"Приложения"</string>
     <string name="split_apk_list_empty">"Разделенные APK-файлы не выбраны. Пауза…"</string>
     <string name="split_apk_select">"Выберите разделённые APK-файлы для установки"</string>
+    <string name="operations_allow_title">"Разрешить"</string>
+    <string name="operations_allow_description">"Всегда разрешать эту операцию"</string>
+    <string name="operations_failed_toast">"Не удалось поменять статус на %s"</string>
+    <string name="operations_ignore_title">"Игнорировать"</string>
+    <string name="operations_ignore_description">"Всегда блокировать/отменять операцию."</string>
+    <string name="operations_deny_title">"Отклонить"</string>
+    <string name="operations_deny_description">"Явно отклонить (аналогично игнорированию, но может привести к ошибке)."</string>
+    <string name="operations_default_title">"По умолчанию"</string>
+    <string name="operations_default_description">"Использовать поведение системы по умолчанию (на основе заявленных разрешений приложения и состояния предоставления прав пользователем)."</string>
+    <string name="operations_foreground_title">"Передний план"</string>
+    <string name="operations_foreground_description">"Разрешать только когда приложение на переднем плане (для операций типо камера и др.)"</string>
+    <string name="shortcut_create">"Создать ярлык"</string>
+    <string name="shortcut_create_failed_toast">"Не удалось создать ярлык: %s"</string>
+    <string name="batch_options_show">"Показать настройки"</string>
+    <string name="installed_apps">"Установленные приложения"</string>
 </resources>

@@ -26,7 +26,7 @@
     <string name="language">"زبان"</string>
     <string name="more_apps">"اطلاعات بیشتر درباره توسعه دهنده"</string>
     <string name="name">"نام"</string>
-    <string name="native_lib">"کتابخانه اصلی"</string>
+    <string name="native_lib">"کتابخانه بومی دستگاه"</string>
     <string name="open">"باز کردن"</string>
     <string name="open_message">"این برنامه را از پیش اجرا کرده‌اید."</string>
     <string name="open_failed">"این برنامه %s برای اجرا شدن در فضای کاربری طرح نشده است."</string>
@@ -71,7 +71,7 @@
     <string name="settings">"تنظیمات"</string>
     <string name="share_app">"همرسانی برنامه"</string>
     <string name="share_app_Summary">"دوستان خود را به استفاده از مدیریت بسته دعوت کنید"</string>
-    <string name="source_code_summary">"مدیریت بسته برنامه‌ای متن باز است که یاری رسانی های توسعه دهندگان را با آغوشی باز می‌پذیرد. اینجا کلیک کنید تا کد منبع را ببینید."</string>
+    <string name="source_code_summary">"مدیریت بسته برنامه‌ای متن باز است که یاری رسانی توسعه دهندگان را با آغوشی باز می‌پذیرد. اینجا کلیک کنید تا کد منبع را ببینید."</string>
     <string name="support_summary">"به گروه پشتیبانی ما در تلگرام بپیوندید "</string>
     <string name="batch_options">"گزینه های دسته"</string>
     <string name="batch_list_added">"%s به فهرست دسته افزوده شد"</string>
@@ -87,7 +87,7 @@
     <string name="warning">"هشدار"</string>
     <string name="split_apk_installer">"نصب کننده APK را جدا کنید"</string>
     <string name="certificate">"گواهی "</string>
-    <string name="manifest">"گواهی دادن"</string>
+    <string name="manifest">"بیانیه"</string>
     <string name="apks">"APk's"</string>
     <string name="bundles">"بسته ها"</string>
     <string name="delete">"حذف"</string>
@@ -96,14 +96,14 @@
     <string name="show_apps_system">"سیستم"</string>
     <string name="show_apps_user">"کاربر"</string>
     <string name="exported_apps">"برنامه های صادر شده"</string>
-    <string name="operations">"عملیات ها"</string>
-    <string name="operations_warning">"تغییر دادن برخی از عملیات ها خطرناک است. لطفاً اگر از آنچه که انجام می‌دهید آگاهی دارید پیشروی کنید. همچنین، لطفاً بدانید که برخی از عملیات ها را نمی‌‌توان تغییر داد (پنجره را ببندید و این صفحه را دوباره ببینید تا از وضعیت جدید آگاه شوید).    "</string>
+    <string name="operations">"عملیات"</string>
+    <string name="operations_warning">"تغییر دادن برخی از عملیات ها خطرناک است. لطفاً اگر از آنچه که انجام می‌دهید آگاهی دارید پیشروی کنید. همچنین، خواهشمندیم از اینکه برخی عملیات ها را نمی‌‌توان تغییر داد آگاه باشید (پنجره را ببندید و این صفحه را دوباره ببینید تا از وضعیت جدید آگاه شوید).    "</string>
     <string name="bundle_path">"مسیر بسته"</string>
     <string name="size_apk">"اندازه برنامه: %s "</string>
     <string name="size_bundle">"اندازه بسته: %s"</string>
     <string name="grant">"اجازه دادن"</string>
     <string name="select_all">"انتخاب همه"</string>
-    <string name="uninstall_status_failed">"پاک کردن %s شکست خورد یا کاربر آن را لغو کرد"</string>
+    <string name="uninstall_status_failed">"حذف نصب %s شکست خورد یا کاربر آن را لغو کرد"</string>
     <string name="export_apk_summary">"برنامه انتخاب شده به داخل %s صادر شد "</string>
     <string name="initializing">"در حال آغاز…"</string>
     <string name="start">"شروع"</string>
@@ -145,14 +145,14 @@
     <string name="disable_failed_message">"تغییر دادن وضعیت بخش %s شکست خورد"</string>
     <string name="never_show">"هرگز نشان نده"</string>
     <string name="request">"درخواست دهید"</string>
-    <string name="shizuku_integration_message">"برای انجام کار های پیشرفته، مدیریت بسته حالا می‌تواند با صفحه برنامه نویسی  Shizuku یکپارچه شود. اگر دوست دارید با یکپارچه سازی Shizuku پیش روید با زدن دکمه ارائه شده در پایین با مهربانی اجازه (یکباره) دهید."</string>
+    <string name="shizuku_integration_message">"برای انجام کار های پیشرفته، مدیریت بسته حالا می‌تواند با صفحه برنامه نویسی  Shizuku یکپارچه شود. اگر دوست دارید با یکپارچه سازی Shizuku پیش بروید، با زدن دکمه ارائه شده در پایین با خشنودی (یکبار) اجازه دهید."</string>
     <string name="feature_unavailable_message">"این ویژگی به روت یا پشتیبانی Shizuku نیاز دارد"</string>
     <string name="failed_decode_xml">"رمزگشایی %s شکست خورد"</string>
     <string name="batch_processing_failed_title">"این فرآیند برای این شکست خورد:"</string>
     <string name="batch_processing_success_message">"فرآیند انتخاب شده با موفقیت کامل شد…"</string>
     <string name="delete_selected">"حذف برنامه انتخاب شده"</string>
     <string name="exploring">"در حال کاوش…"</string>
-    <string name="export_details_selected_question">"آیا جزئیات برنامه انتخاب شده صادر شود؟"</string>
+    <string name="export_details_selected_question">"آیا جزئیات برنامه های انتخاب شده صادر شود؟"</string>
     <string name="export_message_summary">"برنامه های انتخاب شده به داخل %s صادر شدند "</string>
     <string name="export_selected">"صادر کردن برنامه انتخاب شده  "</string>
     <string name="export_selected_question">"آیا برنامه های انتخاب شده صادر شوند؟"</string>
@@ -172,7 +172,7 @@
     <string name="split_apk_list_empty">"هیچ APK جدایی انتخاب نشده است. در حال لغو…"</string>
     <string name="split_apk_select">"انتخاب APK جدا برای نصب"</string>
     <string name="operations_allow_title">"اجازه دادن"</string>
-    <string name="operations_allow_description">"همیشه این عملیات مجاز است"</string>
+    <string name="operations_allow_description">"به این عملیات همیشه اجازه داده شود"</string>
     <string name="operations_failed_toast">"تغییر دادن وضعیت %s شکست خورد"</string>
     <string name="operations_ignore_title">"نادیده گرفتن"</string>
     <string name="operations_ignore_description">"همیشه این عملیات را مسدود/رد کن"</string>
@@ -184,4 +184,6 @@
     <string name="operations_foreground_description">"تنها هنگامی که برنامه در پس زمینه در حال اجرا است این اجازه داده شود (ذسترسی هایی مانند موقعیت مکانی، میکروفون، دوربین) "</string>
     <string name="shortcut_create">"ساخت میانبر "</string>
     <string name="shortcut_create_failed_toast">"ساخت میانبر شکست خورد: %s "</string>
+    <string name="batch_options_show">"نمایش گزینه ها"</string>
+    <string name="installed_apps">"برنامه های نصب شده"</string>
 </resources>
