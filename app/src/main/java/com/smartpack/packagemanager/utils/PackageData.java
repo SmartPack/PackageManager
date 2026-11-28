@@ -76,7 +76,7 @@ public class PackageData {
                     mAppType = true;
                 }
 
-                if (mAppType && item.getPackageName().contains(".")) {
+                if (mAppType) {
                     if (searchTxt == null || (isTextMatched(item.getAppName(), searchTxt)
                             || isTextMatched(item.getPackageName(), searchTxt))) {
                         mData.add(item);
