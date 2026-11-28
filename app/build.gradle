@@ -2,23 +2,28 @@ plugins {
     alias(libs.plugins.androidApplication)
 }
 
-def keystoreFile = rootProject.file("app/sp.jks")
-
 android {
 
-    if (keystoreFile.exists()) {
-        signingConfigs {
-            release {
-                storeFile file("sp.jks")
-                storePassword "smartpack"
-                keyAlias "sp_key1"
-                keyPassword "smartpack"
+    signingConfigs {
+        release {
+            def keystoreFile = file("signing_cert.p12")
+            if (keystoreFile.exists() && System.getenv("KEYSTORE_PASSWORD") != null) {
+                storeFile keystoreFile
+                storeType "PKCS12"
+                storePassword System.getenv("KEYSTORE_PASSWORD")
+                keyAlias System.getenv("KEY_ALIAS")
+                keyPassword System.getenv("KEY_PASSWORD")
             }
         }
     }
 
+    dependenciesInfo {
+        includeInApk = false
+        includeInBundle = false
+    }
+
     namespace 'com.smartpack.packagemanager'
-    compileSdk 37
+    compileSdkVersion 37
 
     defaultConfig {
         applicationId "com.smartpack.packagemanager"
@@ -37,12 +42,12 @@ android {
         }
 
         release {
-            if (keystoreFile.exists()) {
-                signingConfig signingConfigs.release
-            }
             minifyEnabled true
             shrinkResources true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            if (file("signing_cert.p12").exists() && System.getenv("KEYSTORE_PASSWORD") != null) {
+                signingConfig signingConfigs.release
+            }
         }
     }
 
