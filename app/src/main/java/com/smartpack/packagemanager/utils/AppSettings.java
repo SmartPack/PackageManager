@@ -168,18 +168,25 @@ public class AppSettings {
     public static String generateExportedAPKName(String appName, String packageName, String versionName, String ext, Context context) {
         int position = getAPKNameOptionsPosition(context);
 
+        String fileName;
         switch (position) {
             case 4:
-                return appName + "_" + packageName + "_" + versionName + ext;
+                fileName = appName + "_" + packageName + "_" + versionName + ext;
+                break;
             case 3:
-                return packageName + "_" + versionName + ext;
+                fileName = packageName + "_" + versionName + ext;
+                break;
             case 2:
-                return appName + "_" + versionName + ext;
+                fileName = appName + "_" + versionName + ext;
+                break;
             case 1:
-                return packageName + ext;
+                fileName = packageName + ext;
+                break;
             default:
-                return appName + ext;
+                fileName = appName + ext;
+                break;
         }
+        return sanitizeFileName(fileName);
     }
 
     private static NavView getNavView(Activity activity) {
@@ -210,6 +217,13 @@ public class AppSettings {
         } else {
             return context.getString(R.string.installer_instructions);
         }
+    }
+
+    private static String sanitizeFileName(String rawName) {
+        String sanitized = rawName.replaceAll("[^a-zA-Z0-9._-]", "_");
+        sanitized = sanitized.replaceAll("^\\.+", "");
+
+        return sanitized;
     }
 
     public static String[] getAPKNameOptionsMenu(Context context) {
