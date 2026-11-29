@@ -76,7 +76,7 @@ public class ExportBundleTasks extends sExecutor {
         mBundleFile = new File(PackageData.getPackageDir(mActivity), AppSettings.generateExportedAPKName(mAppName, mPackageName,
                 sAPKUtils.getVersionName(sPackageUtils.getSourceDir(mPackageName, mActivity), mActivity), ".apkm", mActivity));
         try (ZipFileUtils zipFileUtils = new ZipFileUtils(mBundleFile.getAbsolutePath())) {
-            zipFileUtils.setProgress(mProgressDialog);
+            mActivity.runOnUiThread(() -> zipFileUtils.setProgress(mProgressDialog));
             zipFileUtils.zip(mFiles);
         } catch (IOException ignored) {}
     }

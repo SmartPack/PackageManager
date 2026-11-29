@@ -609,7 +609,7 @@ public class ApplicationsFragment extends Fragment {
                                                     sFileUtils.copy(new File(sPackageUtils.getSourceDir(batchOptionsItems.getPackageName(), activity)), outputFile);
                                                 }
                                                 mEmpty = false;
-                                                mProgressDialog.updateProgress(1);
+                                                activity.runOnUiThread(() -> mProgressDialog.updateProgress(1));
                                             }
                                         }
 
