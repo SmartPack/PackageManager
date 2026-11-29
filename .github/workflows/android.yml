@@ -76,7 +76,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           name: Package Manager ${{ env.tag_name }}
-          files: app/build/outputs/apk/fdroid/release/app-release.apk
+          files: app/build/outputs/apk/fdroid/release/app-fdroid-release.apk
           prerelease: ${{ contains(env.tag_name, 'beta') }}
           generate_release_notes: true
         env:

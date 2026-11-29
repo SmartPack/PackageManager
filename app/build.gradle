@@ -29,8 +29,8 @@ android {
         applicationId "com.smartpack.packagemanager"
         minSdkVersion 24
         targetSdk 37
-        versionCode 80
-        versionName "v8.0"
+        versionCode 81
+        versionName "v8.1"
         vectorDrawables.useSupportLibrary = true
         testFunctionalTest = false
         testHandleProfiling = false

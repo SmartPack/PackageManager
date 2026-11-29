@@ -6,6 +6,13 @@ include_in_footer: true
 
 <h2 style="color: blue">🆕 What's New</h2>
 
+### ✨ 76. [v8.1](https://play.google.com/store/apps/details?id=com.smartpack.packagemanager.pro) *(November 28, 2026)*
+- Improved UI layout for landscape mode and tablets.
+- Fixed potential crashes in the Uninstalled Apps section.
+- Restored sorting apps by installation and last updated times.
+- General stability and lifecycle improvements across the app.
+- Added Japanese, and Updated Persian, Portuguese (Brazilian), and Russian translations.
+
 ### ✨ 75. [v8.0](https://play.google.com/store/apps/details?id=com.smartpack.packagemanager.pro) *(August 24, 2026)*
 - Modernized UI with bottom sheet dialogs, a custom navigation view, and a redesigned sorting menu.
 - Implemented swipe gestures to navigate between pages.

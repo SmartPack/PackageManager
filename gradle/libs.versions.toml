@@ -1,6 +1,6 @@
 [versions]
 core = "6.0.0"
-agp = "9.5.1"
+agp = "9.5.3"
 documentfileVersion = "1.1.0"
 material = "1.14.0"
 shizuku = "13.1.5"

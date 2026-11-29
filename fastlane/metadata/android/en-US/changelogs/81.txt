@@ -1,0 +1,5 @@
+- Improved UI layout for landscape mode and tablets.
+- Fixed potential crashes in the Uninstalled Apps section.
+- Restored sorting apps by installation and last updated times.
+- General stability and lifecycle improvements across the app.
+- Added Japanese, and Updated Persian, Portuguese (Brazilian), and Russian translations.

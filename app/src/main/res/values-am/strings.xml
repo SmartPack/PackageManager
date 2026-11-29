@@ -2,7 +2,6 @@
     <!--Author: Mikesew1320 <mikesew1320@gmail.com>-->
 
     <string name="app_info">የመተግበሪያ መረጃ</string>
-    <string name="batch_list_clear">ዝርዝሩን አፅዳ</string>
     <string name="batch_warning">የቡድኑን መቼቶት ሊያጠፉ ነው! እርግጠኛ ኖት?</string>
     <string name="disable_message">%s መጠቀም አይችሉም! እርግጠኛ ኖት?</string>
     <string name="disabled">ጠፍቷል</string>
