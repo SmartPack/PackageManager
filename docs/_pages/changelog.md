@@ -6,6 +6,10 @@ include_in_footer: true
 
 <h2 style="color: blue">🆕 What's New</h2>
 
+### ✨ 77. [v8.2](https://play.google.com/store/apps/details?id=com.smartpack.packagemanager.pro) *(November 29, 2026)*
+- Sanitize exported app names to prevent failure on certain cases.
+- Fixed installer instruction always showing up.
+
 ### ✨ 76. [v8.1](https://play.google.com/store/apps/details?id=com.smartpack.packagemanager.pro) *(November 28, 2026)*
 - Improved UI layout for landscape mode and tablets.
 - Fixed potential crashes in the Uninstalled Apps section.
