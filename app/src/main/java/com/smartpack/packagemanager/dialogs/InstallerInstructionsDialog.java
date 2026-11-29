@@ -29,10 +29,8 @@ public abstract class InstallerInstructionsDialog extends BottomSheetDialog {
         LinearLayoutCompat hideLayout = rootView.findViewById(R.id.hide_layout);
         SwitchMaterial hideSwitch = rootView.findViewById(R.id.hide_switch);
 
-        hideSwitch.setChecked(sCommonUtils.getBoolean("neverShow", false, context));
-
         hideLayout.setOnClickListener(v -> {
-            if (hideSwitch.isChecked()) {
+            if (sCommonUtils.getBoolean("neverShow", false, context)) {
                 sCommonUtils.saveBoolean("neverShow",false, context);
                 hideSwitch.setChecked(false);
             } else {
