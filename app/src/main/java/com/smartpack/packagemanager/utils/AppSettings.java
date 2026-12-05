@@ -220,7 +220,7 @@ public class AppSettings {
     }
 
     private static String sanitizeFileName(String rawName) {
-        String sanitized = rawName.replaceAll("[^a-zA-Z0-9._-]", "_");
+        String sanitized = rawName.replaceAll("[^\\p{L}\\p{N}._-]", "_");
         sanitized = sanitized.replaceAll("^\\.+", "");
 
         return sanitized;
