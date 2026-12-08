@@ -139,7 +139,7 @@ public class PackageEntry implements Serializable {
                 try {
                     if (!removed) {
                         ai = pm.getApplicationInfo(mPackageName, 0);
-                    } else {
+                    } else if (mAPKPath != null) {
                         PackageInfo pi = pm.getPackageArchiveInfo(mAPKPath, 0);
                         if (pi != null) {
                             ai = pi.applicationInfo;
