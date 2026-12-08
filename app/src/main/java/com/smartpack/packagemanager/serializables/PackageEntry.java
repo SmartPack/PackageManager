@@ -89,19 +89,21 @@ public class PackageEntry implements Serializable {
     }
 
     public long getInstalledTime(Context context) {
-        return Objects.requireNonNull(getPackageInfo(context)).firstInstallTime;
+        try {
+            PackageInfo info = context.getPackageManager().getPackageInfo(mPackageName, 0);
+            return info.firstInstallTime;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0L;
+        }
     }
 
     public long getUpdatedTime(Context context) {
-        return Objects.requireNonNull(getPackageInfo(context)).lastUpdateTime;
-    }
-
-    private PackageInfo getPackageInfo(Context context) {
         try {
-            return context.getPackageManager().getPackageInfo(mPackageName, 0);
-        } catch (Exception ignored) {
+            PackageInfo info = context.getPackageManager().getPackageInfo(mPackageName, 0);
+            return info.lastUpdateTime;
+        } catch (PackageManager.NameNotFoundException e) {
+            return 0L;
         }
-        return null;
     }
 
     public int getBackgroundColor(int category, Context context) {
