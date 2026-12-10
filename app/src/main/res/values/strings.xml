@@ -161,7 +161,7 @@
     <string name="share_app">Share App</string>
     <string name="share_app_Summary">Invite your friends to use Package Manager</string>
     <string name="shared_by">%s/shared by Package Manager</string>
-    <string name="share_message">Package Manager %s can be obtained from\nGoogle Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager</string>
+    <string name="share_message">Package Manager %s can be obtained from\nGoogle Play: https://play.google.com/store/apps/details?id=</string>
     <string name="share_with">Share with</string>
     <string name="shizuku_integration_message">Package Manager can now integrate with Shizuku API for doing advanced tasks. If you like to go ahead with Shizuku integration, kindly grant the permission (one-time) by clicking the button provided below.</string>
     <string name="show_apps_all">All</string>

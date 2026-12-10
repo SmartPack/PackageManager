@@ -23,10 +23,6 @@ public class Billing {
         return BuildConfig.VERSION_NAME;
     }
 
-    public static String getPackageExt() {
-        return "";
-    }
-
     public static void showDonateOption(Activity activity) {
         sCommonUtils.launchUrl("https://smartpack.github.io/PackageManager/donations/", activity);
     }

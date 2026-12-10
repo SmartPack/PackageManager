@@ -41,7 +41,7 @@
     <string name="reset_summary">"Atiestata %s"</string>
     <string name="share">"Kopīgot"</string>
     <string name="share_message">"Package Manager %s var iegūt no
-Google Play veikala: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+Google Play veikala: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Kopīgot ar"</string>
     <string name="sort_by">"Kārtot lietotnes pēc"</string>
     <string name="source_code">"Pirmkods"</string>

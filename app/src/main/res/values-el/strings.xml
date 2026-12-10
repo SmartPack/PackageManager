@@ -43,7 +43,7 @@
     <string name="share">"Κοινοποίηση"</string>
     <string name="shared_by">"%s/κοινοποιημένο από το Package Manager"</string>
     <string name="share_message">"το Package Manager %s μπορεί να αποκτηθεί από
-        PlayStore: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+        PlayStore: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Κοινοποίηση σε"</string>
     <string name="sort_by">"Ταξινόμηση Εφαρμογών Κατά"</string>
     <string name="source_code">"Πηγαίος Κώδικας"</string>

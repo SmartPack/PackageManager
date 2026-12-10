@@ -44,7 +44,7 @@
     <string name="share">"分享"</string>
     <string name="shared_by">"%s/由套件管理器共享"</string>
     <string name="share_message">"程式管理器 %s 可以從
-         谷歌商店: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+         谷歌商店: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"分享"</string>
     <string name="sort_by">"種類"</string>
     <string name="source_code">"源始程式碼"</string>

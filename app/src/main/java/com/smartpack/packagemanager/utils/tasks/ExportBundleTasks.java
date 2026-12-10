@@ -99,7 +99,7 @@ public class ExportBundleTasks extends sExecutor {
                     Intent shareScript = new Intent(Intent.ACTION_SEND);
                     shareScript.setType("application/zip");
                     shareScript.putExtra(Intent.EXTRA_SUBJECT, mActivity.getString(R.string.shared_by, mBundleFile.getName()));
-                    shareScript.putExtra(Intent.EXTRA_TEXT, mActivity.getString(R.string.share_message, BuildConfig.VERSION_NAME));
+                    shareScript.putExtra(Intent.EXTRA_TEXT, mActivity.getString(R.string.share_message, BuildConfig.VERSION_NAME) + mActivity.getPackageName());
                     shareScript.putExtra(Intent.EXTRA_STREAM, uriFile);
                     shareScript.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                     mActivity.startActivity(Intent.createChooser(shareScript, mActivity.getString(R.string.share_with)));

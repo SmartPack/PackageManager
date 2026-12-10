@@ -42,7 +42,7 @@
     <string name="reset_summary">"Скидання %s"</string>
     <string name="share">"Поділитися"</string>
     <string name="shared_by">"%s/поділився Package Manager"</string>
-    <string name="share_message">"Package Manager %s можна отримати з\nPlay Маркет: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Package Manager %s можна отримати з\nPlay Маркет: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Поділитися з"</string>
     <string name="sort_by">"Сортувати програми за"</string>
     <string name="source_code">"Вихідний код"</string>

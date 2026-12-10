@@ -42,7 +42,7 @@
     <string name="reset_summary">"در حال راه اندازی دوباره %s "</string>
     <string name="share">"همرسانی"</string>
     <string name="shared_by">"برنامه مدیریت بسته %s را همرسانی کرده است"</string>
-    <string name="share_message">"برنامه مدیریت بسته %s را می‌توانید از فروشگاه گوگل دریافت کنید: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"برنامه مدیریت بسته %s را می‌توانید از فروشگاه گوگل دریافت کنید: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"همرسانی با"</string>
     <string name="sort_by">"دسته بندی برنامه ها"</string>
     <string name="source_code">"کد منبع"</string>

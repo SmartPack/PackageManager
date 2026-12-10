@@ -42,7 +42,7 @@
     <string name="reset_summary">"A repor %s"</string>
     <string name="share">"Partilhar"</string>
     <string name="shared_by">"%s/partilhado pelo Gestor de Pacotes"</string>
-    <string name="share_message">"Obtenha o Gestor de Pacotes %s no Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Obtenha o Gestor de Pacotes %s no Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Partilhar com"</string>
     <string name="sort_by">"Ordenar aplicações"</string>
     <string name="source_code">"Código-fonte"</string>

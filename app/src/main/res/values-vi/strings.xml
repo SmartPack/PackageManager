@@ -42,7 +42,7 @@
     <string name="reset_summary">"Đang đặt lại %s"</string>
     <string name="share">"Chia sẻ"</string>
     <string name="shared_by">"%s/được chia sẻ bởi Package Manager"</string>
-    <string name="share_message">"Package Manager %s có thể được lấy từ\nGoogle Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Package Manager %s có thể được lấy từ\nGoogle Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Chia sẽ với"</string>
     <string name="sort_by">"Sắp xếp ứng dụng"</string>
     <string name="source_code">"Mã nguồn"</string>

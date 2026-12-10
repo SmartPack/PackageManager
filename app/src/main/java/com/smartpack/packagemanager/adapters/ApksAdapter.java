@@ -203,7 +203,7 @@ public class ApksAdapter extends RecyclerView.Adapter<ApksAdapter.ViewHolder> {
                         Intent shareScript = new Intent(Intent.ACTION_SEND);
                         shareScript.setType(currentItem.endsWith(".apkm") ? "application/zip" : "application/java-archive");
                         shareScript.putExtra(Intent.EXTRA_SUBJECT, context.getString(R.string.shared_by, new File(currentItem).getName()));
-                        shareScript.putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_message, BuildConfig.VERSION_NAME));
+                        shareScript.putExtra(Intent.EXTRA_TEXT, context.getString(R.string.share_message, BuildConfig.VERSION_NAME) + context.getPackageName());
                         shareScript.putExtra(Intent.EXTRA_STREAM, uriFile);
                         shareScript.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
                         context.startActivity(Intent.createChooser(shareScript, context.getString(R.string.share_with)));

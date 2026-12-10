@@ -24,10 +24,6 @@ public class Billing {
         return "Pro " + BuildConfig.VERSION_NAME;
     }
 
-    public static String getPackageExt() {
-        return ".pro";
-    }
-
     public static void showDonateOption(Context context) {
         sCommonUtils.toast(context.getString(R.string.purchase_pro_acknowledgement), context).show();
     }

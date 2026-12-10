@@ -42,7 +42,7 @@
     <string name="reset_summary">"Resetovanie %s"</string>
     <string name="share">"Zdieľať"</string>
     <string name="shared_by">"%s/zdieľané Správcom balíkov"</string>
-    <string name="share_message">"Správcu balíkov %s je možné získať z Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Správcu balíkov %s je možné získať z Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Zdieľať s"</string>
     <string name="sort_by">"Zoradit"</string>
     <string name="source_code">"Zdrojak"</string>

@@ -42,7 +42,7 @@
     <string name="reset_summary">"Visszaállítva %s"</string>
     <string name="share">"Megoszt"</string>
     <string name="shared_by">"%s/ megosztva a Package Managerrel"</string>
-    <string name="share_message">"A Package Manager %s a Google Play-ről tölthető le: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"A Package Manager %s a Google Play-ről tölthető le: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Megosztás"</string>
     <string name="sort_by">"APK'-k rendezése"</string>
     <string name="source_code">"Forráskód"</string>

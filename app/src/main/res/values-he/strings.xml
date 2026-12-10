@@ -43,7 +43,7 @@
     <string name="share">"לַחֲלוֹק"</string>
     <string name="shared_by">"%s/משותף על ידי מנהל החבילות"</string>
     <string name="share_message">"ניתן להשיג את מנהל החבילות %s
-        Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+        Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"שתף עם"</string>
     <string name="sort_by">"מיין אפליקציות"</string>
     <string name="source_code">"קוד מקור"</string>

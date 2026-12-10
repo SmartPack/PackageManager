@@ -33,7 +33,7 @@
     <string name="reset_summary">"%s sıfırlanıyor"</string>
     <string name="share">"Paylaş"</string>
     <string name="shared_by">"%s/Package Manager tarafından paylaşıldı"</string>
-    <string name="share_message">"Package Manager %s Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Package Manager %s Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Paylaşacak bir şey seçiniz"</string>
     <string name="sort_by">"Uygulamala Sıralaması"</string>
     <string name="source_code">"Kaynak Kodu"</string>

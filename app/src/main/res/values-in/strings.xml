@@ -42,7 +42,7 @@
     <string name="reset_summary">"Mengatur ulang %s"</string>
     <string name="share">"Bagikan"</string>
     <string name="shared_by">"%s/dibagikan oleh Pengelola Paket"</string>
-    <string name="share_message">"Aplikasi Package Manager %s dapat diunduh dari Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Aplikasi Package Manager %s dapat diunduh dari Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Bagikan dengan"</string>
     <string name="sort_by">"Urutkan aplikasi"</string>
     <string name="source_code">"Kode Sumber"</string>

@@ -25,10 +25,6 @@ public class Billing {
         return BuildConfig.VERSION_NAME;
     }
 
-    public static String getPackageExt() {
-        return "";
-    }
-
     public static void showDonateOption(Activity activity) {
         new MaterialAlertDialogBuilder(activity)
                 .setIcon(R.mipmap.ic_launcher)

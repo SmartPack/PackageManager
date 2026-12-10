@@ -43,7 +43,7 @@
     <string name="share">"共有"</string>
     <string name="shared_by">"Package Manager によって %s が共有されました"</string>
     <string name="share_message">"Package Manager %s は以下から入手できます
-        Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+        Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"共有する"</string>
     <string name="sort_by">"アプリの並べ替え"</string>
     <string name="source_code">"ソースコード"</string>

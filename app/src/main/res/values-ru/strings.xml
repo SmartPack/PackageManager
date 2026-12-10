@@ -42,7 +42,7 @@
     <string name="reset_summary">"Сброс %s"</string>
     <string name="share">"Поделиться"</string>
     <string name="shared_by">"%s/поделиться Package Manager"</string>
-    <string name="share_message">"Package Manager %s можно получить в\nPlay Маркет: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Package Manager %s можно получить в\nPlay Маркет: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Поделиться с"</string>
     <string name="sort_by">"Сортировать приложения по"</string>
     <string name="source_code">"Исходный код"</string>

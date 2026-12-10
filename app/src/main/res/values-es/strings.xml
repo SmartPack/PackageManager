@@ -42,7 +42,7 @@
     <string name="reset_summary">"Reiniciando %s"</string>
     <string name="share">"Compartir"</string>
     <string name="shared_by">"%s/compartido por Package Manager"</string>
-    <string name="share_message">"Package Manager %s se puede descargar de Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Package Manager %s se puede descargar de Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Compartir con"</string>
     <string name="sort_by">"Ordenar aplicaciones"</string>
     <string name="source_code">"Código fuente"</string>

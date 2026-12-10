@@ -26,7 +26,7 @@
     <string name="report_issue">ችግር ካለ ለመጠቆም</string>
     <string name="share">አጋራ</string>
     <string name="shared_by">%s/ በ ፖኬጅ ማኔጀር ተጋርቷል</string>
-    <string name="share_message">ፖኬጅ ማኔጀር %s ማዉረድ ከፈለጉ\ፕሌይስቶር: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager</string>
+    <string name="share_message">ፖኬጅ ማኔጀር %s ማዉረድ ከፈለጉ\ፕሌይስቶር: https://play.google.com/store/apps/details?id=</string>
     <string name="share_with">በዚህ አጋራ</string>
     <string name="support">የቴሌግራም ቤተሰብ</string>
     <string name="uninstall">መተግበሪያውን ሰርዝ</string>

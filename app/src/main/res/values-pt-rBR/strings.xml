@@ -43,7 +43,7 @@
     <string name="share">"Compartilhar"</string>
     <string name="shared_by">"%s/compartilhado pelo Package Manager"</string>
     <string name="share_message">"Package Manager %s pode ser obitido em
-        PlayStore: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+        PlayStore: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Compartilhar com"</string>
     <string name="sort_by">"Ordenar apps por"</string>
     <string name="source_code">"Código fonte"</string>

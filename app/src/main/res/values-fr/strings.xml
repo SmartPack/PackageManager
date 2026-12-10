@@ -42,7 +42,7 @@
     <string name="reset_summary">"Réinitialisation de %s"</string>
     <string name="share">"Partager"</string>
     <string name="shared_by">"%s/partagé par Package Manager"</string>
-    <string name="share_message">"Package Manager %s peut être obtenu en passant par Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Package Manager %s peut être obtenu en passant par Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Partager avec"</string>
     <string name="sort_by">"Trier apps"</string>
     <string name="source_code">"Code Source"</string>

@@ -43,7 +43,7 @@
     <string name="share">"Condividi"</string>
     <string name="shared_by">"%s/condiviso da Package Manager"</string>
     <string name="share_message">"Package Manager %s può essere scaricato da
-        Google Play: https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+        Google Play: https://play.google.com/store/apps/details?id="</string>
     <string name="share_with">"Condividi con"</string>
     <string name="sort_by">"Ordina Apps"</string>
     <string name="source_code">"Codice Sorgente"</string>
