@@ -49,7 +49,7 @@ public class BundleInstallDialog extends BottomSheetDialog {
         MaterialButton select = rootView.findViewById(R.id.select);
         RecyclerView recyclerView = rootView.findViewById(R.id.recycler_view);
 
-        recyclerView.setLayoutManager(new GridLayoutManager(activity, AppSettings.getSpanCount(activity.getResources().getConfiguration())));
+        recyclerView.setLayoutManager(new GridLayoutManager(activity, AppSettings.getSpanCount(activity)));
         recyclerView.addItemDecoration(new DividerItemDecoration(activity, DividerItemDecoration.VERTICAL));
         recyclerView.setAdapter(new APKPickerAdapter(data));
 

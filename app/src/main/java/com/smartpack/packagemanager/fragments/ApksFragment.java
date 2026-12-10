@@ -15,7 +15,6 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.os.Build;
 import android.os.Bundle;
 import android.text.Editable;
@@ -101,7 +100,7 @@ public class ApksFragment extends Fragment {
         mRecyclerView = mRootView.findViewById(R.id.recycler_view);
 
         mBatch.setText(R.string.delete_selected);
-        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(requireActivity())));
         mRecyclerView.setHasFixedSize(false);
 
         mRecycleViewAdapter = new ApksAdapter(
@@ -276,9 +275,9 @@ public class ApksFragment extends Fragment {
             }
     );
 
-    public void handleOrientationChange(@NonNull Configuration configuration) {
+    public void handleOrientationChange() {
         if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
-        AppSettings.updateSpanCount(configuration, mRecyclerView);
+        AppSettings.updateSpanCount(mRecyclerView);
     }
 
     @Override

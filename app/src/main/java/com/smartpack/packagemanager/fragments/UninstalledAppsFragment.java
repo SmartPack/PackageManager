@@ -14,7 +14,6 @@ import static android.view.View.VISIBLE;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.os.Bundle;
 import android.text.Editable;
 import android.text.TextWatcher;
@@ -25,7 +24,6 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.PopupMenu;
 import androidx.fragment.app.Fragment;
@@ -85,7 +83,7 @@ public class UninstalledAppsFragment extends Fragment {
         mProgress = mRootView.findViewById(R.id.progress);
         mRecyclerView = mRootView.findViewById(R.id.recycler_view);
 
-        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(requireActivity())));
         mRecyclerView.setHasFixedSize(true);
 
         mRecycleViewAdapter = new UninstalledAppsAdapter(
@@ -292,9 +290,9 @@ public class UninstalledAppsFragment extends Fragment {
         };
     }
 
-    public void handleOrientationChange(@NonNull Configuration configuration) {
+    public void handleOrientationChange() {
         if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
-        AppSettings.updateSpanCount(configuration, mRecyclerView);
+        AppSettings.updateSpanCount(mRecyclerView);
     }
 
     @Override

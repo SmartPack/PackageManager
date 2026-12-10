@@ -79,7 +79,7 @@ public class PackageExploreActivity extends BaseActivity {
 
         mPackageName = getIntent().getStringExtra(PACKAGE_INTENT);
 
-        GridLayoutManager layoutManager = new GridLayoutManager(this, AppSettings.getSpanCount(getResources().getConfiguration()));
+        GridLayoutManager layoutManager = new GridLayoutManager(this, AppSettings.getSpanCount(this));
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int position) {
@@ -227,7 +227,7 @@ public class PackageExploreActivity extends BaseActivity {
     public void onConfigurationChanged(@NonNull Configuration configuration) {
         super.onConfigurationChanged(configuration);
 
-        AppSettings.updateSpanCount(configuration, mRecyclerView);
+        AppSettings.updateSpanCount(mRecyclerView);
     }
 
 }

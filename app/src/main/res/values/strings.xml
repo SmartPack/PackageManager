@@ -4,9 +4,10 @@
     <string name="activities">Activities</string>
     <string name="apk_installer_description">An individual APK file</string>
     <string name="apk_path">APK Path</string>
+    <string name="apks">APK\'s</string>
     <string name="app_info">App info</string>
     <string name="applications">Applications</string>
-    <string name="apks">APK\'s</string>
+    <string name="apply">Apply</string>
     <string name="android_version">Android %s</string>
     <string name="batch_options">Batch Options (%s)</string>
     <string name="batch_options_show">Show Options</string>
@@ -66,6 +67,9 @@
     <string name="fdroid">F-Droid</string>
     <string name="feature_unavailable_message">This feature requires Root or Shizuku support</string>
     <string name="grant">Grant</string>
+    <string name="grid_columns">Grid columns</string>
+    <string name="grid_columns_count">In %s mode</string>
+    <string name="grid_columns_description">Set the number of items shown per row</string>
     <string name="general">General</string>
     <string name="got_it">Got it</string>
     <string name="ignored">Ignored</string>
@@ -92,6 +96,8 @@
     <string name="language_ru" translatable="false">русский</string>
     <string name="language_zh" translatable="false">中文 (%s)</string>
     <string name="manifest">Manifest</string>
+    <string name="mode_landscape">Landscape</string>
+    <string name="mode_portrait">Portrait</string>
     <string name="more">More</string>
     <string name="more_apps">More from Developer</string>
     <string name="more_apps_summary">Checkout more applications provided by the developer in Google Play</string>

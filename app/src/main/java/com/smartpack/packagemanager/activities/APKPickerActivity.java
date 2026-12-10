@@ -272,9 +272,9 @@ public class APKPickerActivity extends BaseActivity {
             Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + i);
             if (fragment != null) {
                 if (fragment instanceof APKDetailsFragment) {
-                    ((APKDetailsFragment) fragment).handleOrientationChange(configuration);
+                    ((APKDetailsFragment) fragment).handleOrientationChange();
                 } else if (fragment instanceof PermissionsFragment) {
-                    ((PermissionsFragment) fragment).handleOrientationChange(configuration);
+                    ((PermissionsFragment) fragment).handleOrientationChange();
                 }
             }
         }

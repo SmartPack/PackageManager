@@ -101,15 +101,15 @@ public class PackageDetailsActivity extends BaseActivity {
             Fragment fragment = getSupportFragmentManager().findFragmentByTag("f" + i);
             if (fragment != null) {
                 if (fragment instanceof PackageInfoFragment) {
-                    ((PackageInfoFragment) fragment).handleOrientationChange(configuration);
+                    ((PackageInfoFragment) fragment).handleOrientationChange();
                 } else if (fragment instanceof SplitApksFragment) {
-                    ((SplitApksFragment) fragment).handleOrientationChange(configuration);
+                    ((SplitApksFragment) fragment).handleOrientationChange();
                 } else if (fragment instanceof PermissionsFragment) {
-                    ((PermissionsFragment) fragment).handleOrientationChange(configuration);
+                    ((PermissionsFragment) fragment).handleOrientationChange();
                 } else if (fragment instanceof ActivitiesFragment) {
-                    ((ActivitiesFragment) fragment).handleOrientationChange(configuration);
+                    ((ActivitiesFragment) fragment).handleOrientationChange();
                 } else if (fragment instanceof AppOpsFragment) {
-                    ((AppOpsFragment) fragment).handleOrientationChange(configuration);
+                    ((AppOpsFragment) fragment).handleOrientationChange();
                 }
             }
         }

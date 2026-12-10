@@ -13,7 +13,6 @@ import static android.view.View.VISIBLE;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -21,7 +20,6 @@ import android.view.ViewGroup;
 import android.widget.ProgressBar;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.DividerItemDecoration;
@@ -79,7 +77,7 @@ public class ActivitiesFragment extends Fragment {
                 mProgressBar = mRootView.findViewById(R.id.progress);
                 mRecyclerView = mRootView.findViewById(R.id.recycler_view);
                 mProgressBar.setVisibility(VISIBLE);
-                mRecyclerView.setLayoutManager(new GridLayoutManager(activity, AppSettings.getSpanCount(getResources().getConfiguration())));
+                mRecyclerView.setLayoutManager(new GridLayoutManager(activity, AppSettings.getSpanCount(requireActivity())));
                 mRecyclerView.addItemDecoration(new DividerItemDecoration(activity, DividerItemDecoration.VERTICAL));
             }
 
@@ -110,9 +108,9 @@ public class ActivitiesFragment extends Fragment {
         return mRootView;
     }
 
-    public void handleOrientationChange(@NonNull Configuration configuration) {
+    public void handleOrientationChange() {
         if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
-        AppSettings.updateSpanCount(configuration, mRecyclerView);
+        AppSettings.updateSpanCount(mRecyclerView);
     }
 
 }

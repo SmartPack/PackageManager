@@ -9,14 +9,12 @@
 package com.smartpack.packagemanager.fragments;
 
 import android.app.Activity;
-import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
 import androidx.activity.OnBackPressedCallback;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -42,7 +40,7 @@ public class APKDetailsFragment extends Fragment {
         View mRootView = inflater.inflate(R.layout.layout_recyclerview, container, false);
 
         mRecyclerView = mRootView.findViewById(R.id.recycler_view);
-        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(requireActivity())));
         
         new sExecutor() {
             private APKDetailsAdapter mAdapter;
@@ -77,9 +75,9 @@ public class APKDetailsFragment extends Fragment {
         return mRootView;
     }
 
-    public void handleOrientationChange(@NonNull Configuration configuration) {
+    public void handleOrientationChange() {
         if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
-        AppSettings.updateSpanCount(configuration, mRecyclerView);
+        AppSettings.updateSpanCount(mRecyclerView);
     }
     
 }

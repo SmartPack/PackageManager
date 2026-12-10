@@ -117,14 +117,15 @@ public class AppSettings {
         }
     }
 
-    public static int getSpanCount(Configuration configuration) {
+    public static int getSpanCount(Context context) {
+        Configuration configuration = context.getResources().getConfiguration();
         boolean landscape = configuration.orientation == Configuration.ORIENTATION_LANDSCAPE;
         boolean tablet = (configuration.screenLayout & Configuration.SCREENLAYOUT_SIZE_MASK) >= Configuration.SCREENLAYOUT_SIZE_LARGE;
 
-        if (tablet) {
-            return landscape ? 3 : 2;
+        if (landscape) {
+            return sCommonUtils.getInt("landscapeSpan", tablet ? 3 : 2, context);
         } else {
-            return landscape ? 2 : 1;
+            return sCommonUtils.getInt("portraitSpan", tablet ? 2 : 1, context);
         }
     }
 
@@ -647,14 +648,14 @@ public class AppSettings {
         }
     }
 
-    public static void updateSpanCount(Configuration configuration, RecyclerView recyclerView) {
+    public static void updateSpanCount(RecyclerView recyclerView) {
         if (recyclerView == null) return;
 
         Context context = recyclerView.getContext();
         if (context == null) return;
 
         RecyclerView.LayoutManager layoutManager = recyclerView.getLayoutManager();
-        int spanCount = getSpanCount(configuration);
+        int spanCount = getSpanCount(context);
 
         if (layoutManager instanceof GridLayoutManager) {
             GridLayoutManager gridLayoutManager = (GridLayoutManager) layoutManager;

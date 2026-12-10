@@ -12,7 +12,6 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.graphics.drawable.Drawable;
 import android.net.Uri;
 import android.os.Build;
@@ -25,7 +24,6 @@ import android.view.ViewGroup;
 import androidx.activity.OnBackPressedCallback;
 import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.recyclerview.widget.GridLayoutManager;
@@ -117,7 +115,7 @@ public class PackageInfoFragment extends Fragment {
         PackageInfoAdapter mPackageInfoAdapter;
         mPackageOptions.setLayoutManager(new LinearLayoutManager(requireActivity(), LinearLayoutManager.HORIZONTAL, false));
 
-        GridLayoutManager layoutManager = new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration()));
+        GridLayoutManager layoutManager = new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(requireActivity()));
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int position) {
@@ -307,9 +305,9 @@ public class PackageInfoFragment extends Fragment {
             }
     );
 
-    public void handleOrientationChange(@NonNull Configuration configuration) {
+    public void handleOrientationChange() {
         if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
-        AppSettings.updateSpanCount(configuration, mPackageInfo);
+        AppSettings.updateSpanCount(mPackageInfo);
     }
 
 }

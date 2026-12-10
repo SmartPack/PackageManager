@@ -8,13 +8,11 @@
 
 package com.smartpack.packagemanager.fragments;
 
-import android.content.res.Configuration;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
 
-import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
 import androidx.lifecycle.ViewModelProvider;
@@ -121,13 +119,13 @@ public class InstalledAppsFragment extends Fragment {
         return sCommonUtils.getInt("showAppType", 2, requireActivity());
     }
 
-    public void handleOrientationChange(@NonNull Configuration configuration) {
+    public void handleOrientationChange() {
         if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
         for (int i=0; i<mTabLayout.getTabCount(); i++) {
             Fragment fragment = requireActivity().getSupportFragmentManager().findFragmentByTag("f" + i);
             if (fragment != null) {
                 if (fragment instanceof ApplicationsFragment) {
-                    ((ApplicationsFragment) fragment).handleOrientationChange(configuration);
+                    ((ApplicationsFragment) fragment).handleOrientationChange();
                 }
             }
         }

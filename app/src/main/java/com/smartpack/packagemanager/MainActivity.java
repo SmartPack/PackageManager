@@ -182,11 +182,11 @@ public class MainActivity extends BaseActivity {
 
         Fragment existingFragment = getSupportFragmentManager().findFragmentById(R.id.fragment_container);
         if (existingFragment instanceof InstalledAppsFragment) {
-            ((InstalledAppsFragment) existingFragment).handleOrientationChange(configuration);
+            ((InstalledAppsFragment) existingFragment).handleOrientationChange();
         } else if (existingFragment instanceof ExportedAppsFragment) {
-            ((ExportedAppsFragment) existingFragment).handleOrientationChange(configuration);
+            ((ExportedAppsFragment) existingFragment).handleOrientationChange();
         } else if (existingFragment instanceof UninstalledAppsFragment) {
-            ((UninstalledAppsFragment) existingFragment).handleOrientationChange(configuration);
+            ((UninstalledAppsFragment) existingFragment).handleOrientationChange();
         }
     }
 

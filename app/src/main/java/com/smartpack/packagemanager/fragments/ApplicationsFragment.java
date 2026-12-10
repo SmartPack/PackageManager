@@ -15,7 +15,6 @@ import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
 import android.content.Intent;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.net.Uri;
 import android.os.Build;
@@ -135,7 +134,7 @@ public class ApplicationsFragment extends Fragment {
 
         mSearchWord.setHintTextColor(Color.GRAY);
 
-        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(getResources().getConfiguration())));
+        mRecyclerView.setLayoutManager(new GridLayoutManager(requireActivity(), AppSettings.getSpanCount(requireActivity())));
         mRecyclerView.setHasFixedSize(false);
 
         mRecycleViewAdapter = new ApplicationsAdapter(
@@ -700,9 +699,9 @@ public class ApplicationsFragment extends Fragment {
         };
     }
 
-    public void handleOrientationChange(@NonNull Configuration configuration) {
+    public void handleOrientationChange() {
         if (!isAdded() || isDetached() || requireActivity().isFinishing() || requireActivity().isDestroyed()) return;
-        AppSettings.updateSpanCount(configuration, mRecyclerView);
+        AppSettings.updateSpanCount(mRecyclerView);
     }
 
     private void processBatchUninstall() {

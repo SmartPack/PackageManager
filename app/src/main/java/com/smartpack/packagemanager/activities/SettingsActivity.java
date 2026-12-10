@@ -23,6 +23,7 @@ import androidx.recyclerview.widget.RecyclerView;
 import com.smartpack.packagemanager.BuildConfig;
 import com.smartpack.packagemanager.R;
 import com.smartpack.packagemanager.adapters.SettingsAdapter;
+import com.smartpack.packagemanager.dialogs.GridColumnsDialog;
 import com.smartpack.packagemanager.utils.AppSettings;
 import com.smartpack.packagemanager.utils.Billing;
 import com.smartpack.packagemanager.utils.RecyclerViewSwipeListener;
@@ -98,8 +99,10 @@ public class SettingsActivity extends BaseActivity {
                     }
                 }.show();
             } else if (settingsItems.getId() == 4) {
-                AppSettings.setNavigationPosition(this);
+                new GridColumnsDialog(this);
             } else if (settingsItems.getId() == 5) {
+                AppSettings.setNavigationPosition(this);
+            } else if (settingsItems.getId() == 6) {
                 new sSingleChoiceDialog(R.drawable.ic_pencil, getString(R.string.exported_apps_name),
                         AppSettings.getAPKNameOptionsMenu(this), AppSettings.getAPKNameOptionsPosition(this), this) {
 
@@ -113,7 +116,7 @@ public class SettingsActivity extends BaseActivity {
                         mRecycleViewAdapter.notifyItemChanged(position);
                     }
                 }.show();
-            } else if (settingsItems.getId() == 6) {
+            } else if (settingsItems.getId() == 7) {
                 new sSingleChoiceDialog(R.drawable.ic_install, getString(R.string.installer_clicking),
                         AppSettings.getInstallerOptionsMenu(this), AppSettings.getInstallerOptionsPosition(this), this) {
 
@@ -135,7 +138,7 @@ public class SettingsActivity extends BaseActivity {
                         mRecycleViewAdapter.notifyItemChanged(position);
                     }
                 }.show();
-            } else if (settingsItems.getId() == 7) {
+            } else if (settingsItems.getId() == 8) {
                 new sSingleChoiceDialog(R.drawable.ic_exit, getString(R.string.exiting_app),
                         AppSettings.getExitOptionsMenu(this), AppSettings.getExitMenuPosition(this), this) {
 
@@ -157,11 +160,11 @@ public class SettingsActivity extends BaseActivity {
                         mRecycleViewAdapter.notifyItemChanged(position);
                     }
                 }.show();
-            } else if (settingsItems.getId() == 8) {
-                Billing.showDonateOption(this);
             } else if (settingsItems.getId() == 9) {
-                new sTranslatorUtils(getString(R.string.app_name), "https://poeditor.com/join/project?hash=0CitpyI1Oc", this).show();
+                Billing.showDonateOption(this);
             } else if (settingsItems.getId() == 10) {
+                new sTranslatorUtils(getString(R.string.app_name), "https://poeditor.com/join/project?hash=0CitpyI1Oc", this).show();
+            } else if (settingsItems.getId() == 11) {
                 Intent share_app = new Intent();
                 share_app.setAction(Intent.ACTION_SEND);
                 share_app.putExtra(Intent.EXTRA_SUBJECT, getString(R.string.app_name));
@@ -169,7 +172,7 @@ public class SettingsActivity extends BaseActivity {
                 share_app.setType("text/plain");
                 Intent shareIntent = Intent.createChooser(share_app, getString(R.string.share_with));
                 startActivity(shareIntent);
-            } else if (settingsItems.getId() == 11) {
+            } else if (settingsItems.getId() == 12) {
                 new sCreditsUtils(AppSettings.getCredits(),
                         sCommonUtils.getDrawable(R.mipmap.ic_launcher, this),
                         sCommonUtils.getDrawable(R.drawable.ic_back, this),
@@ -180,7 +183,7 @@ public class SettingsActivity extends BaseActivity {
             }
         });
 
-        GridLayoutManager layoutManager = new GridLayoutManager(this, AppSettings.getSpanCount(getResources().getConfiguration()));
+        GridLayoutManager layoutManager = new GridLayoutManager(this, AppSettings.getSpanCount(this));
         layoutManager.setSpanSizeLookup(new GridLayoutManager.SpanSizeLookup() {
             @Override
             public int getSpanSize(int position) {
@@ -215,14 +218,15 @@ public class SettingsActivity extends BaseActivity {
         mData.add(new SettingsEntry(getString(R.string.user_interface)));
         mData.add(new SettingsEntry(getString(R.string.language), AppSettings.getLanguageDescription(this), sCommonUtils.getDrawable(R.drawable.ic_language, this), 2));
         mData.add(new SettingsEntry(getString(R.string.app_theme), sThemeUtils.getAppTheme(this), sCommonUtils.getDrawable(R.drawable.ic_theme, this), 3));
+        mData.add(new SettingsEntry(getString(R.string.grid_columns), getString(R.string.grid_columns_description), sCommonUtils.getDrawable(R.drawable.ic_rows, this), 4));
         mData.add(new SettingsEntry(getString(R.string.nav_bar_position), AppSettings.getNavBarPositionDescription(this), sCommonUtils.getDrawable(sCommonUtils.getBoolean("navigationOnRight",
-                false, this) ? R.drawable.ic_dock_right : R.drawable.ic_dock_left, this), 4));
+                false, this) ? R.drawable.ic_dock_right : R.drawable.ic_dock_left, this), 5));
 
         // General
         mData.add(new SettingsEntry(getString(R.string.general)));
-        mData.add(new SettingsEntry(getString(R.string.exported_apps_name), AppSettings.getExportedAPKName(this), sCommonUtils.getDrawable(R.drawable.ic_pencil, this), 5));
-        mData.add(new SettingsEntry(getString(R.string.installer_clicking), AppSettings.getInstallerStatus(this), sCommonUtils.getDrawable(R.drawable.ic_install, this), 6));
-        mData.add(new SettingsEntry(getString(R.string.exiting_app), AppSettings.getExitingStatus(this), sCommonUtils.getDrawable(R.drawable.ic_exit, this), 7));
+        mData.add(new SettingsEntry(getString(R.string.exported_apps_name), AppSettings.getExportedAPKName(this), sCommonUtils.getDrawable(R.drawable.ic_pencil, this), 6));
+        mData.add(new SettingsEntry(getString(R.string.installer_clicking), AppSettings.getInstallerStatus(this), sCommonUtils.getDrawable(R.drawable.ic_install, this), 7));
+        mData.add(new SettingsEntry(getString(R.string.exiting_app), AppSettings.getExitingStatus(this), sCommonUtils.getDrawable(R.drawable.ic_exit, this), 8));
 
         // Other
         mData.add(new SettingsEntry(getString(R.string.other)));
@@ -232,19 +236,19 @@ public class SettingsActivity extends BaseActivity {
                 "https://t.me/smartpack_kmanager"));
         mData.add(new SettingsEntry(getString(R.string.report_issue), getString(R.string.report_issue_summary), sCommonUtils.getDrawable(R.drawable.ic_issue, this),
                 "https://github.com/SmartPack/PackageManager/issues/new/choose"));
-        mData.add(new SettingsEntry(getString(R.string.support_development), getString(R.string.support_development_description), sCommonUtils.getDrawable(R.drawable.ic_donate, this), 8));
+        mData.add(new SettingsEntry(getString(R.string.support_development), getString(R.string.support_development_description), sCommonUtils.getDrawable(R.drawable.ic_donate, this), 9));
         mData.add(new SettingsEntry(getString(R.string.more_apps), getString(R.string.more_apps_summary), sCommonUtils.getDrawable(
                 R.drawable.ic_playstore, this), "https://play.google.com/store/apps/dev?id=5836199813143882901"));
         mData.add(new SettingsEntry(getString(R.string.documentation), getString(R.string.documentation_summary), sCommonUtils.getDrawable(
                 R.drawable.ic_book, this), "https://smartpack.github.io/PackageManager/general/"));
         mData.add(new SettingsEntry(getString(R.string.translations), getString(R.string.translations_summary), sCommonUtils.getDrawable(
-                R.drawable.ic_translate, this), 9));
+                R.drawable.ic_translate, this), 10));
         mData.add(new SettingsEntry(getString(R.string.change_logs), getString(R.string.change_logs_description), sCommonUtils.getDrawable(R.drawable.ic_change_logs, this),
                 "https://smartpack.github.io/PackageManager/changelog/"));
-        mData.add(new SettingsEntry(getString(R.string.share_app), getString(R.string.share_app_Summary), sCommonUtils.getDrawable(R.drawable.ic_share, this), 10));
+        mData.add(new SettingsEntry(getString(R.string.share_app), getString(R.string.share_app_Summary), sCommonUtils.getDrawable(R.drawable.ic_share, this), 11));
         mData.add(new SettingsEntry(getString(R.string.rate_us), getString(R.string.rate_us_Summary), sCommonUtils.getDrawable(R.drawable.ic_rate, this),
                 "https://play.google.com/store/apps/details?id=com.smartpack.packagemanager" + Billing.getPackageExt()));
-        mData.add(new SettingsEntry(getString(R.string.credits), getString(R.string.credits_summary), sCommonUtils.getDrawable(R.drawable.ic_credits, this), 11));
+        mData.add(new SettingsEntry(getString(R.string.credits), getString(R.string.credits_summary), sCommonUtils.getDrawable(R.drawable.ic_credits, this), 12));
 
         return mData;
     }
