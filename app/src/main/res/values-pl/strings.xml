@@ -22,7 +22,7 @@
     <string name="failed">"Nieudane"</string>
     <string name="got_it">"Rozumiem"</string>
     <string name="install">"Zainstaluj"</string>
-    <string name="installing_bundle">"Instalowanie paczki aplikacji"</string>
+    <string name="installing_bundle">"Instalowanie %s…"</string>
     <string name="language">"Język"</string>
     <string name="more_apps">"Więcej od programisty"</string>
     <string name="name">"Nazwa"</string>
@@ -183,4 +183,13 @@
     <string name="operations_foreground_description">"Zezwalaj tylko wtedy, gdy aplikacja jest na pierwszym planie (dla operacji takich, jak lokalizacja, mikrofon, aparat)"</string>
     <string name="shortcut_create">"Utwórz skrót"</string>
     <string name="shortcut_create_failed_toast">"Nie udało się utworzyć skrótu: %s"</string>
+    <string name="batch_options_show">"Pokaż opcje"</string>
+    <string name="installed_apps">"Zainstalowane aplikacje"</string>
+    <string name="change_logs_description">"Sprawdź najnowsze aktualizacje i poprawki błędów"</string>
+    <string name="nav_bar_position">"Pasek nawigacji w orientacji poziomej"</string>
+    <string name="nav_bar_position_description">"Na %s krawędzi"</string>
+    <string name="nav_bar_left">"lewej"</string>
+    <string name="nav_bar_right">"prawej"</string>
+    <string name="support_development_description">"Podoba Ci się aplikacja? Naciśnij tutaj, aby zobaczyć, jak możesz wesprzeć jej rozwój"</string>
+    <string name="uninstall_impossible_message">"%s to aplikacja systemowa. Aplikacje firm trzecich, takie jak Package Manager, nie mogą odinstalować jej bez dostępu do roota lub obsługi Shizuku. Przechodzenie do następnej aplikacji."</string>
 </resources>

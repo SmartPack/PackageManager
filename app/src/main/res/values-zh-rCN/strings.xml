@@ -43,8 +43,7 @@
     <string name="reset_summary">"正在重置 %s"</string>
     <string name="share">"分享"</string>
     <string name="shared_by">"%s/自 Package Manager 分享"</string>
-    <string name="share_message">"Package Manager %s 可以前往 Google Play 获取：
-        https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
+    <string name="share_message">"Package Manager %s 可以前往 Google Play 获取：https://play.google.com/store/apps/details?id=com.smartpack.packagemanager"</string>
     <string name="share_with">"分享到"</string>
     <string name="sort_by">"排序应用"</string>
     <string name="source_code">"源代码"</string>
@@ -75,7 +74,7 @@
     <string name="share_app_Summary">"邀请您的朋友使用 Package Manager"</string>
     <string name="source_code_summary">"Package Manager 是一款开放源代码应用，可以随时接受开发社区的贡献。点击此处查看源代码！"</string>
     <string name="support_summary">"加入 Telegram 支持群组"</string>
-    <string name="batch_options">"批量处理选项 (%s)"</string>
+    <string name="batch_options">"批量处理选项"</string>
     <string name="batch_list_added">"%s 已被添加到批量处理列表中"</string>
     <string name="batch_list_removed">"%s 已从批量处理列表中移除"</string>
     <string name="explore_error_status">"无法浏览 %s！"</string>
@@ -186,4 +185,13 @@
     <string name="operations_foreground_description">"仅当应用在前台时允许（对于定位、麦克风、相机等操作）"</string>
     <string name="shortcut_create">"创建快捷方式"</string>
     <string name="shortcut_create_failed_toast">"未能创建快捷方式：%s"</string>
+    <string name="batch_options_show">"显示选项"</string>
+    <string name="installed_apps">"已安装应用"</string>
+    <string name="change_logs_description">"查看最新更新和 bug 修复"</string>
+    <string name="nav_bar_position">"横屏模式下的导航栏"</string>
+    <string name="nav_bar_position_description">"在 %s 边缘"</string>
+    <string name="nav_bar_left">"左"</string>
+    <string name="nav_bar_right">"右"</string>
+    <string name="support_development_description">"喜欢本应用？轻按此处查看如何支持开发"</string>
+    <string name="uninstall_impossible_message">"%s 是系统程序。Package Manger 等第三方应用没有 Root 权限或 Shizuku 支持无法卸载它。跳过转到下个应用。"</string>
 </resources>
