@@ -73,7 +73,7 @@
     <string name="batch_list_added">"%s bylo přidáno na dávkový seznam"</string>
     <string name="batch_list_removed">"%s bylo odebráno z hromadného seznamu"</string>
     <string name="explore_error_status">"Chyba procházení %s!"</string>
-    <string name="split_apk">"Splkt APK soubory"</string>
+    <string name="split_apk">"Rozd. APK soubory"</string>
     <string name="activities">"Aktivity"</string>
     <string name="documentation">"Dokumentace"</string>
     <string name="documentation_summary">"Prohlédněte si dokumentaci pro použití Package Manager"</string>
@@ -83,7 +83,7 @@
     <string name="warning">"Varování"</string>
     <string name="split_apk_installer">"Instalátor Split Apk balíčků"</string>
     <string name="certificate">"Certifikát"</string>
-    <string name="manifest">"Mainfest"</string>
+    <string name="manifest">"Manifest"</string>
     <string name="apks">"APK soubory"</string>
     <string name="bundles">"Balíčky"</string>
     <string name="delete">"Odstranit"</string>
