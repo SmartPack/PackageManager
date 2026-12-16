@@ -1,0 +1,7 @@
+- Include flavor-specific store link in share message
+- Allow setting custom grid span count
+- Fixed framework-res.apk excluded during batch selection export
+- Preserve international characters in exported APK filenames
+- Resolve potential crashes when sorting by install or update time
+- Workaround to skip inspection when removed app has no APK path
+- Update Polish, Czech, and Simplified Chinese translations

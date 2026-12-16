@@ -6,6 +6,15 @@ include_in_footer: true
 
 <h2 style="color: blue">🆕 What's New</h2>
 
+### ✨ 78. [v8.3](https://play.google.com/store/apps/details?id=com.smartpack.packagemanager.pro) *(December 16, 2026)*
+- Include flavor-specific store link in share message
+- Allow setting custom grid span count
+- Fixed framework-res.apk excluded during batch selection export
+- Preserve international characters in exported APK filenames
+- Resolve potential crashes when sorting by install or update time
+- Workaround to skip inspection when removed app has no APK path
+- Update Polish, Czech, and Simplified Chinese translations
+
 ### ✨ 77. [v8.2](https://play.google.com/store/apps/details?id=com.smartpack.packagemanager.pro) *(November 29, 2026)*
 - Sanitize exported app names to prevent failure on certain cases.
 - Fixed installer instruction always showing up.
