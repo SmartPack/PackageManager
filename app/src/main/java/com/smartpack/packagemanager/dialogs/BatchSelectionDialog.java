@@ -109,7 +109,7 @@ public abstract class BatchSelectionDialog extends BottomSheetDialog {
     private Queue<BatchOptionsEntry> getData(Queue<PackageEntry> packageNames, Activity activity) {
         mBatchOptionsItems = new LinkedList<>();
         for (PackageEntry packageID : packageNames) {
-            if (packageID.getPackageName().contains(".") && sPackageUtils.isPackageInstalled(packageID.getPackageName(), activity)) {
+            if (sPackageUtils.isPackageInstalled(packageID.getPackageName(), activity)) {
                 mBatchOptionsItems.add(new BatchOptionsEntry(sPackageUtils.getAppName(packageID.getPackageName(), activity), packageID.getPackageName(), sPackageUtils.getAppIcon(packageID.getPackageName(), activity), true, Integer.MIN_VALUE));
             }
         }
